@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: kartik-payu-backend
+    name: kartik-cashfree-backend
     runtime: node
     rootDir: payu-backend
     plan: free
@@ -8,11 +8,11 @@ services:
     startCommand: npm start
     healthCheckPath: /health
     envVars:
-      - key: PAYU_KEY
+      - key: CASHFREE_KEY
         sync: false
-      - key: PAYU_SALT
+      - key: CASHFREE_SECRET
         sync: false
-      - key: PAYU_ENV
+      - key: CASHFREE_ENV
         value: test
       - key: SITE_URL
         value: https://kartik-project-five.vercel.app

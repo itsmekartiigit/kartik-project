@@ -85,7 +85,7 @@ var WIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d
 var MAC='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.9-.8-3.1-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.5 1.3-2.6 0 0-2.4-.9-2.4-3.8zM14.1 5.8c.6-.8 1.1-1.8.9-2.8-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.7 1 .1 2-.5 2.8-1.3z"/></svg>';
 var V=['home','shop','detail','pay','result'].reduce(function(o,k){o[k]=document.getElementById(k);return o},{});
 function $(i){return document.getElementById(i)}
-var API='http://localhost:3000';
+var API='https://kartik-cashfree-backend.onrender.com';
 var OV={'premiere-pro-lut-pack':[99,199]};
 function ov(sw,i){return OV[sw+'-'+Q[i][0]]}
 function price(q,o){var y=o?'\u20b9':'$',a=o?o[0]:q[1],b=o?o[1]:q[2];return '<b>'+y+a+'</b><s>'+y+b+'</s><em>'+Math.round((1-a/b)*100)+'% off</em>'}
@@ -95,7 +95,7 @@ function show(w){for(var k in V)V[k].hidden=(k!==w)}
 function showPay(r){var o=ov(r.sw,r.i),x=P[r.i],q=Q[r.i];
 $('pb').setAttribute('href','#'+r.sw+'-'+q[0]);$('pi').src=x[3];$('pt').textContent=x[0]+' for '+S[r.sw];$('pp').innerHTML=price(q,o);
 $('pk').value=r.sw+'-'+q[0];$('pf').action=API+'/checkout';$('pbtn').textContent='Pay \u20b9'+o[0];$('pbtn').disabled=!API;
-$('pn').textContent=API?'You will be taken to PayU to pay securely.':'Online checkout is not set up yet. Please contact the seller on Instagram.';
+$('pn').textContent=API?'You will be taken to Cashfree to pay securely.':'Online checkout is not set up yet. Please contact the seller on Instagram.';
 show('pay');document.title='Checkout \u00b7 Kartik'}
 function route(){var h=location.hash.slice(1),pay=h.indexOf('pay-')===0,r=parse(pay?h.slice(4):h);
 if(h==='payment-success'||h==='payment-failed'){var ok=h==='payment-success';$('rt').textContent=ok?'Payment received':'Payment failed';$('rd').textContent=ok?'Thank you for your purchase. Message @connect_with_kartik on Instagram if you do not get your files.':'Your payment did not go through and you were not charged. Please try again.';show('result');window.scrollTo(0,0);return}

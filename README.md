@@ -1,4 +1,4 @@
-# Kartik project (PayU backend)
+# Kartik project
 
 - `website/index.html` is the portfolio page (hero, products, checkout).
 - `payu-backend/` is the Node server that signs PayU payments. Needs Node 18 or newer, no extra packages.

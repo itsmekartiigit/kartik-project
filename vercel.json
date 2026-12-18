@@ -1,0 +1,5 @@
+{
+  "port": process.env.PORT || 8080,
+  "buildCommand": "echo 'No build needed'",
+  "installCommand": "echo 'No install needed'"
+}

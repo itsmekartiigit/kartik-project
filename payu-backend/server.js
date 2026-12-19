@@ -24,7 +24,9 @@ const orders = (live ? 'https://api.cashfree.com' : 'https://sandbox.cashfree.co
 const catalog = require('./catalog.json');
 
 const atlas = require('./atlas');
-const useAtlas = !!process.env.MONGODB_URI;
+const atlasConfigured = !!process.env.MONGODB_URI;
+// Keep checkout on the previous storage until the production migration is verified.
+const useAtlas = atlasConfigured && process.env.ATLAS_CUTOVER === 'ready';
 const adminOrigin = process.env.ADMIN_ORIGIN || 'https://kartik-studio-admin.vercel.app';
 const getItems = async () => useAtlas ? (await (await atlas()).catalog(catalog)).items : catalog;
 const paid = new Set();
@@ -100,7 +102,7 @@ async function handle(req, res) {
   }).end(text);
   res.setHeader('Cache-Control', 'no-store');
   if (url.pathname === '/admin-store') {
-    if (!useAtlas) return send(503,'Atlas unavailable');
+    if (!atlasConfigured) return send(503,'Atlas unavailable');
     try { return await require('./admin-api')(req,res,send); }
     catch (error) {
       console.error('Admin storage',error.name);
@@ -111,7 +113,7 @@ async function handle(req, res) {
     const items = await getItems();
     return send(200, JSON.stringify(items.filter(p=>p.visible)), 'application/json');
   }
-  if (url.pathname === '/admin-zip' && useAtlas) {
+  if (url.pathname === '/admin-zip' && atlasConfigured) {
     if (req.headers.origin !== adminOrigin) return send(403,'Unknown origin');
     res.setHeader('Access-Control-Allow-Origin',adminOrigin);
     res.setHeader('Access-Control-Allow-Methods','POST');

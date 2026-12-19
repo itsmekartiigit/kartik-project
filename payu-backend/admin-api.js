@@ -41,6 +41,13 @@ module.exports=async function admin(req,res,send){
     }
   }
   const db=await atlas()
+  if(action==='image'){
+    const images=require('./product-images')
+    const file=images.decode(input.data)
+    if(!file)return send(400,'Invalid image')
+    await images.store(db.db,file)
+    return json({image:file.image})
+  }
   if(action==='report')return json(await db.report())
   const current=await db.catalog(seed)
   if(action==='catalog')return json(current)

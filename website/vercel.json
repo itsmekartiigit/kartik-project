@@ -3,6 +3,10 @@
   "outputDirectory": ".",
   "rewrites": [
     {
+      "source": "/product-images/:image",
+      "destination": "https://kartik-project-kxy9.onrender.com/product-images/:image"
+    },
+    {
       "source": "/store-products",
       "destination": "https://kartik-project-kxy9.onrender.com/store-products"
     },

@@ -107,6 +107,9 @@ async function handle(req, res) {
       return send(503,'Storage unavailable');
     }
   }
+  if (url.pathname.startsWith('/product-images/') && useAtlas && req.method === 'GET') {
+    return require('./product-images').serve((await atlas()).db,url.pathname.slice('/product-images/'.length),res);
+  }
   if (url.pathname === '/store-products' && req.method === 'GET') {
     const items = await getItems();
     return send(200, JSON.stringify(items.filter(p=>p.visible)), 'application/json');

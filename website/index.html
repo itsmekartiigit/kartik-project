@@ -43,7 +43,7 @@ h1 span{color:var(--or)}
 .shop{max-width:1080px;margin:0 auto;padding:28px 22px 72px}.back{display:inline-block;padding:10px 18px;border-radius:999px;background:#fff;color:#000;font-weight:600;text-decoration:none;font-size:14px}.back:focus-visible,.buy:focus-visible{outline:3px solid #3a6e56;outline-offset:3px}
 .sh2{display:flex;align-items:center;gap:16px;margin:28px 0 8px}.sh2 img{width:64px;height:64px;border-radius:17px}.sh2 h1{font-size:clamp(30px,6vw,52px)}.shop>p{color:var(--mute)}
 .sg{display:grid;gap:16px;margin-top:26px;grid-template-columns:1fr}.sc{background:#000;border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
-.pv{padding:18px 18px 0;display:grid;place-items:center}.pv img{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
+.pv{padding:18px 18px 0;display:grid;place-items:center}.pv img{width:100%;height:auto;max-height:400px;object-fit:contain;display:block;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
 .sb{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}.sb h3{font-size:20px}.sb p{color:var(--mute);font-size:15px;line-height:1.5;flex:1}
 .buy{align-self:flex-start;margin-top:6px;padding:10px 20px;border-radius:999px;background:#fff;color:#000;font-weight:600;text-decoration:none;font-size:14px}
 @media(min-width:640px){.sg{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){.sg{grid-template-columns:repeat(4,1fr)}}
@@ -142,7 +142,7 @@ var OV={};
 function selectProducts(sw){
  P=[];Q=[];OV={};
  window.catalog.filter(p=>p.visible&&p.sw===sw).forEach(p=>{
-  P.push([p.name,p.summary,p.includes,artwork[p.art]]);
+  P.push([p.name,p.summary,p.includes,p.image?'/product-images/'+p.image:artwork[p.art]]);
   Q.push([p.slug,p.price,p.original,p.includes,p.details]);
   if(p.cash)OV[sw+'-'+p.slug]=[p.price,p.original];
  });

@@ -61,3 +61,57 @@
   #authProduct img { width: 38px }
   #authWidget .cl-card { padding-inline: clamp(12px, 5vw, 28px) }
 }
+
+#userButton { position: relative; z-index: 12 }
+#userButton button {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  font: 500 16px Outfit, sans-serif;
+}
+#userButton svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#userButton #profileToggle {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #88421e;
+  background: #321d12;
+  color: var(--or);
+}
+#profileToggle svg { width: 24px; height: 24px }
+#userButton #profileToggle:hover, #userButton #profileToggle[aria-expanded=true] {
+  color: var(--bg);
+  background: var(--or);
+}
+#profileMenu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: -32px;
+  width: min(268px, calc(100vw - 72px));
+  max-height: calc(100dvh - 110px);
+  overflow-y: auto;
+  background: #191916;
+  border: 1px solid #4e392b;
+  border-radius: 18px;
+  padding: 8px;
+  box-shadow: 0 18px 50px #000a;
+  text-align: left;
+}
+.profileSummary { padding: 10px 12px 14px; border-bottom: 1px solid #38342e; margin-bottom: 5px; overflow-wrap: anywhere }
+.profileSummary small, #profileError:not(:empty) { display: block; margin-top: 4px; color: var(--mute) }
+#profileMenu button { gap: 12px; width: 100%; padding: 13px 12px; border-radius: 10px }
+#profileMenu button:hover, #profileMenu button:focus-visible { background: #34251c }
+#profileMenu #signOut { color: #ff9977 }
+#profileError:not(:empty) { padding: 6px 12px }

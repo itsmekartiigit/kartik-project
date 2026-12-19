@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-Object.assign(process.env, { CASHFREE_KEY:'test', CASHFREE_SECRET:'secret', CASHFREE_ENV:'test',
+Object.assign(process.env, { MONGODB_URI:'', CASHFREE_KEY:'test', CASHFREE_SECRET:'secret', CASHFREE_ENV:'test',
   SITE_URL:'https://shop.example', PUBLIC_API_URL:'https://backend.example' });
 const catalog = require('./catalog.json');
 const server = require('./server');

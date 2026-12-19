@@ -6,7 +6,7 @@
 if (require('fs').existsSync('.env')) {
   for (const l of require('fs').readFileSync('.env', 'utf8').split('\n')) {
     const m = l.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/);
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2];
   }
 }
 
@@ -23,6 +23,10 @@ const storefront = SITE_URL || 'https://kartik-project-five.vercel.app';
 const orders = (live ? 'https://api.cashfree.com' : 'https://sandbox.cashfree.com') + '/pg/orders';
 const catalog = require('./catalog.json');
 
+const atlas = require('./atlas');
+const useAtlas = !!process.env.MONGODB_URI;
+const adminOrigin = process.env.ADMIN_ORIGIN || 'https://kartik-studio-admin.vercel.app';
+const getItems = async () => useAtlas ? (await (await atlas()).catalog(catalog)).items : catalog;
 const paid = new Set();
 const orderLog = path.join(__dirname, 'orders.jsonl');
 function zipPath(product) {
@@ -77,7 +81,9 @@ async function verify(id, userId) {
   if (order.order_id !== id || order.order_status !== 'PAID' ||
       order.order_currency !== 'INR' || Number(order.order_amount) !== amount ||
       order.order_tags?.product !== product) return false;
-  if (!paid.has(id)) {
+  if (useAtlas) {
+    await (await atlas()).record({txnid:id, product, amount, userId:order.customer_details.customer_id, at:new Date().toISOString()});
+  } else if (!paid.has(id)) {
     const buyer = order.customer_details;
     const record = { txnid: id, product, amount, userId: buyer.customer_id, name: buyer.customer_name,
       email: buyer.customer_email, phone: order.order_tags?.checkout === 'modal' ? undefined : buyer.customer_phone, at: new Date().toISOString() };
@@ -93,7 +99,32 @@ async function handle(req, res) {
     'Content-Type': 'text/plain; charset=utf-8'
   }).end(text);
   res.setHeader('Cache-Control', 'no-store');
+  if (url.pathname === '/admin-store') {
+    if (!useAtlas) return send(503,'Atlas unavailable');
+    try { return await require('./admin-api')(req,res,send); }
+    catch (error) {
+      console.error('Admin storage',error.name);
+      return send(503,'Storage unavailable');
+    }
+  }
+  if (url.pathname === '/store-products' && req.method === 'GET') {
+    const items = await getItems();
+    return send(200, JSON.stringify(items.filter(p=>p.visible)), 'application/json');
+  }
+  if (url.pathname === '/admin-zip' && useAtlas) {
+    if (req.headers.origin !== adminOrigin) return send(403,'Unknown origin');
+    res.setHeader('Access-Control-Allow-Origin',adminOrigin);
+    res.setHeader('Access-Control-Allow-Methods','POST');
+    res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');
+    res.setHeader('Vary','Origin');
+    if (req.method === 'OPTIONS') return send(204,'');
+    const token = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization || '');
+    if (req.method !== 'POST' || !token) return send(403,'Invalid upload ticket');
+    const saved = await (await atlas()).upload(token[1],req,Number(req.headers['content-length']));
+    return saved ? send(200,'Saved') : send(400,'Upload expired or invalid');
+  }
   if (url.pathname === '/health') {
+    res.setHeader('X-Storage', useAtlas ? 'atlas' : 'local');
     res.setHeader('X-Orders-API', '1');
     res.setHeader('X-Cashfree-Mode', live ? 'production' : 'sandbox');
     return send(200, 'ok');
@@ -131,7 +162,17 @@ async function handle(req, res) {
   if (body.action === 'status') {
     return json({ paid: await verify(body.orderId, userId) });
   }
-  if (body.action === 'orders') return json({orders:purchases(userId)});
+  if (body.action === 'orders') return json({orders:useAtlas ? await (await atlas()).history(userId) : purchases(userId)});
+  if (body.action === 'download' && useAtlas) {
+    const file = await (await atlas()).download(userId,body.orderId);
+    if (!file) return send(404,'File unavailable');
+    if (!await verify(body.orderId,userId)) return send(403,'Payment not confirmed');
+    res.writeHead(200,{'Content-Type':'application/zip','Content-Length':file.size,
+      'Content-Disposition':'attachment; filename="'+file.product+'.zip"'});
+    const stream=file.open();
+    res.on('close',()=>stream.destroy());
+    return stream.on('error',()=>res.destroy()).pipe(res);
+  }
   if (body.action === 'download') {
     const order = purchases(userId).find(item => item.orderId === body.orderId);
     const file = order && zipPath(order.product);
@@ -144,7 +185,7 @@ async function handle(req, res) {
   }
   if (body.action) return send(400, 'Unknown action');
   const product = body.product;
-  const item = catalog.find(p => p.visible && p.cash && p.sw + '-' + p.slug === product);
+  const item = (await getItems()).find(p => p.visible && p.cash && p.sw + '-' + p.slug === product);
   if (!item) return send(400, 'Product is unavailable.');
   const amount = item.price;
   if (body.quote !== undefined && Number(body.quote) !== amount) return send(409, 'Price changed. Refresh the store before paying.');

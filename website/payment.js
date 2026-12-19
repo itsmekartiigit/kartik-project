@@ -70,7 +70,7 @@
     if (!sessionToken || session !== window.Clerk.session) throw new Error('Session changed')
     const response = await fetch('/checkout', {
       method:'POST', body:new URLSearchParams({...fields, sessionToken}),
-      signal:AbortSignal.any([signal, AbortSignal.timeout(25000)])
+      signal:AbortSignal.any([signal, AbortSignal.timeout(fields.action === 'download' ? 900000 : 25000)])
     })
     if (!response.ok) throw new Error(String(response.status))
     if (fields.action === 'download') {

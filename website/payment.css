@@ -44,7 +44,6 @@
   #paymentLoader small { margin-top: 8px }
 }
 
-#myOrders { background: none; border: 0; font: 500 14px Outfit, sans-serif; color: var(--or); cursor: pointer; padding: 10px }
 #paymentToast {
   position: fixed; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%;
   transform: translateX(-50%); z-index: 99999; width: min(440px, 92vw);

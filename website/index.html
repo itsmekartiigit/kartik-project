@@ -79,8 +79,18 @@ html,body{overflow-x:hidden}
 <div id="account">
   <button id="signIn" type="button">Sign in</button>
   <button id="signUp" type="button">Sign up</button>
-  <button id="myOrders" hidden type="button">My Orders</button>
-  <div id="userButton" hidden></div>
+  <div id="userButton" hidden>
+    <button id="profileToggle" type="button" aria-label="Profile menu" aria-expanded="false" aria-controls="profileMenu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>
+    </button>
+    <div id="profileMenu" hidden>
+      <div class="profileSummary"><strong id="profileName"></strong><small id="profileEmail"></small></div>
+      <button id="profileDetails" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>Profile details</button>
+      <button id="myOrders" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>My Orders</button>
+      <button id="signOut" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></svg>Sign out</button>
+      <small role="alert" id="profileError"></small>
+    </div>
+  </div>
 </div>
 <a class="igtop" href="https://instagram.com/connect_with_kartik" aria-label="Open Instagram profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".6" fill="currentColor"/></svg></a></header>
 
@@ -145,9 +155,19 @@ function show(w){for(var k in V)V[k].hidden=(k!==w)}
 function accountUrl(mode,key){
   return '/?account='+mode+(key?'&next='+encodeURIComponent(key):'')
 }
+let catalogLoaded=location.pathname==='/preview';
+let catalogRequest;
 function route(){
 const accountMode=new URLSearchParams(location.search).get('account');
 if(accountMode==='sign-up'||accountMode==='sign-in'){show('authPage');return}
+if(!catalogLoaded && /^#(pay-|premiere-pro|davinci-resolve|filmora)/.test(location.hash)){
+  show('result');$('rt').textContent='Loading products?';$('rd').textContent='';
+  if(!catalogRequest)catalogRequest=fetch('/store-products',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+    .then(response=>response.ok?response.json():null)
+    .then(items=>{if(Array.isArray(items))window.catalog=items})
+    .catch(()=>{}).finally(()=>{catalogLoaded=true;route()});
+  return
+}
 var h=location.hash.slice(1),pay=h.indexOf('pay-')===0,r=parse(pay?h.slice(4):h);
 if(h.startsWith('payment-success')||h==='payment-failed'){
   show('home');

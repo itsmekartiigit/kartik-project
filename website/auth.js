@@ -5,6 +5,34 @@ const signIn = document.getElementById('signIn')
 const signUp = document.getElementById('signUp')
 const userButton = document.getElementById('userButton')
 const status = document.getElementById('authStatus')
+const toggle = document.getElementById('profileToggle')
+const menu = document.getElementById('profileMenu')
+const signOut = document.getElementById('signOut')
+const profileError = document.getElementById('profileError')
+
+function setMenu(open) {
+  menu.hidden = !open
+  toggle.setAttribute('aria-expanded', String(open))
+  profileError.textContent = ''
+}
+toggle.onclick = () => setMenu(menu.hidden)
+document.addEventListener('click', event => {
+  if (!menu.hidden && !userButton.contains(event.target)) setMenu(false)
+})
+userButton.addEventListener('focusout', event => {
+  if (event.relatedTarget && !userButton.contains(event.relatedTarget)) setMenu(false)
+})
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !menu.hidden) {
+    setMenu(false)
+    toggle.focus()
+  }
+})
+window.addEventListener('hashchange', () => setMenu(false))
+document.getElementById('myOrders').addEventListener('click', () => {
+  toggle.focus()
+  setMenu(false)
+}, true)
 
 function loadScript(src, key) {
   return new Promise((resolve, reject) => {
@@ -29,16 +57,27 @@ async function initialize() {
   ])
   const clerk = window.Clerk
   await clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } })
-  clerk.addListener(({ user }) => {
-    document.getElementById('myOrders').hidden = !user
-    signIn.hidden = signUp.hidden = Boolean(user)
-    if (user && userButton.hidden) {
-      userButton.hidden = false
-      clerk.mountUserButton(userButton)
-    } else if (!user && !userButton.hidden) {
-      clerk.unmountUserButton(userButton)
-      userButton.hidden = true
+  document.getElementById('profileDetails').onclick = () => {
+    toggle.focus()
+    setMenu(false)
+    clerk.openUserProfile()
+  }
+  signOut.onclick = async () => {
+    signOut.disabled = true
+    try {
+      await clerk.signOut({ redirectUrl: location.origin + '/' })
+    } catch {
+      profileError.textContent = 'Could not sign out. Please try again.'
+    } finally {
+      signOut.disabled = false
     }
+  }
+  clerk.addListener(({ user }) => {
+    signIn.hidden = signUp.hidden = Boolean(user)
+    userButton.hidden = !user
+    if (!user) setMenu(false)
+    document.getElementById('profileName').textContent = user ? user.fullName || user.username || 'My account' : ''
+    document.getElementById('profileEmail').textContent = user?.primaryEmailAddress?.emailAddress || ''
     status.hidden = true
     if (window.storeAuthReady && !onAccountPage) notifyStore()
   })
@@ -49,6 +88,13 @@ const mode = new URLSearchParams(location.search).get('account')
 const signup = mode === 'sign-up'
 const onAccountPage = signup || mode === 'sign-in'
 const key = new URLSearchParams(location.search).get('next')
+if (onAccountPage && key) {
+  try {
+    const response = await fetch('/store-products', {cache:'no-store', signal:AbortSignal.timeout(12000)})
+    const fresh = response.ok && await response.json()
+    if (Array.isArray(fresh)) window.catalog = fresh
+  } catch { /* Checkout validates the selected product and price again. */ }
+}
 const product = window.catalog.find(p => p.visible && p.sw + '-' + p.slug === key)
 const suffix = product ? '&next=' + encodeURIComponent(key) : ''
 const returnUrl = location.origin + '/' + (product ? '#pay-' + key : '')

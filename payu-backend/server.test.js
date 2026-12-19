@@ -19,6 +19,9 @@ test('checkout and verified return', async t => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());
   const base = 'http://127.0.0.1:' + server.address().port;
+  const health = await request(base + '/health');
+  assert.equal(health.headers.get('x-cashfree-mode'), 'sandbox');
+  assert.equal(await health.text(), 'ok');
   const body = new URLSearchParams({name:'Buyer', email:'buyer@example.com', phone:'9000000000',
     product:'premiere-pro-lut-pack', amount:'1'});
   const response = await request(base+'/checkout', {method:'POST', body});

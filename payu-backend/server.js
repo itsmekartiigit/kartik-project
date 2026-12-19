@@ -69,7 +69,10 @@ async function handle(req, res) {
     'Content-Type': 'text/plain; charset=utf-8'
   }).end(text);
   res.setHeader('Cache-Control', 'no-store');
-  if (url.pathname === '/health') return send(200, 'ok');
+  if (url.pathname === '/health') {
+    res.setHeader('X-Cashfree-Mode', live ? 'production' : 'sandbox');
+    return send(200, 'ok');
+  }
   if (req.method === 'GET' && url.pathname === '/cashfree/return') {
     const ok = await verify(url.searchParams.get('order_id'));
     return res.writeHead(303, { Location: new URL(ok ? '#payment-success' : '#payment-failed', storefront).href }).end();

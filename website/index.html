@@ -61,6 +61,24 @@ html,body{overflow-x:hidden}
 @media(max-width:819px){.hero{gap:22px;padding-top:18px}.stage{max-width:240px}.card{max-width:210px;margin-top:-24px}h1{font-size:clamp(36px,11vw,52px)}.lead{font-size:16px;margin-top:12px}.cta{margin-top:18px}}
 @media(min-width:820px){.dg{grid-template-columns:1.1fr 1fr;align-items:start}}
 @media(min-width:820px){.hero{grid-template-columns:1.2fr 1fr;align-items:center;padding-top:36px}.top{grid-column:1/-1}.stage{justify-self:end}}
+/* Shared loading states */
+.waitLabel{display:inline-flex;align-items:center;gap:.75em;color:var(--mute);font-size:15px;font-weight:500}
+.waitLabel::before,#signOut:disabled::after{content:"";width:1em;height:1em;flex:none;border:2px solid #ffad653d;border-top-color:#ffad65;border-right-color:#ffad65;border-radius:50%;animation:waitSpin .8s linear infinite}
+#signOut:disabled::after{margin-left:auto}
+#loadingView .waitLabel{margin:32px 0 4px}
+.placeholder,.pendingImage{background:linear-gradient(105deg,#191c1b 30%,#303834 49%,#191c1b 68%) 100% 0/250% 100%;animation:storeShimmer 1.65s ease-in-out infinite;border-radius:12px}
+.pv .pendingImage,.dv .pendingImage{min-height:160px}
+#loadingGrid .sc{cursor:default;padding:18px;gap:16px}
+#loadingGrid .cover{aspect-ratio:1/1.12}
+#loadingGrid .title{width:78%;height:22px}
+#loadingGrid .copy{height:13px}
+#loadingGrid .short{width:58%}
+#loadingGrid .pill{width:60%;height:40px;border-radius:100px;margin-top:10px}
+#loadingGrid.dg .cover{max-height:420px;width:100%}
+#loadingGrid.dg .title{height:40px}
+@keyframes waitSpin{to{transform:rotate(360deg)}}
+@keyframes storeShimmer{to{background-position:-70% 0}}
+@media(prefers-reduced-motion:reduce){.placeholder,.pendingImage,.waitLabel::before,#signOut:disabled::after{animation:none}}
 /* Opening screen */
 #storeIntro{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:20px;background:radial-gradient(ellipse at 50% 42%,#321c10 0,transparent 54%),var(--bg);color:var(--ink);text-align:center}
 #storeIntro[open]{display:grid;place-content:center;justify-items:center;animation:introExit .38s 2.85s ease-in both}
@@ -142,7 +160,7 @@ html:has(#storeIntro[open]){overflow:hidden}
       <p id="authHint"></p>
       <div id="authProduct" hidden><img alt=""><div><strong></strong><p></p></div></div>
     </div>
-    <div id="authWidget"><p id="authStatus" role="status">Loading account?</p></div>
+    <div id="authWidget"><p id="authStatus" role="status"><span class="waitLabel">Loading account…</span></p></div>
   </div>
 </main>
 <div id="home"><main class="hero">
@@ -176,6 +194,11 @@ html:has(#storeIntro[open]){overflow:hidden}
 <section class="shop" id="detail" hidden><a class="back" id="db" href="#home">&larr; Back</a><div class="dg"><div class="dv"><img id="di" alt=""></div><div class="di"><h1 id="dt"></h1><div class="pr" id="dp"></div><p id="dd"></p>
 <div class="dl" id="dl"></div><div class="dh">Compatible devices</div><div class="ch2" id="dc"></div><div id="dbuy"></div><p class="pn" role="status" id="paymentNotice"></p></div></div></section>
 
+<section class="shop" id="loadingView" hidden>
+  <a class="back" href="#home">&larr; Back to home</a>
+  <div role="status"><span class="waitLabel" id="loadingText"></span></div>
+  <div id="loadingGrid" aria-hidden="true"></div>
+</section>
 <section class="shop" id="result" hidden><a class="back" href="#home">&larr; Back to home</a><div class="po"><h1 id="rt"></h1><p class="pn" id="rd"></p></div></section>
 <div id="paymentToast" role="status" hidden>Payment not confirmed. If debited, check your payment status before retrying.</div>
 <dialog id="review" class="purchaseDialog" aria-labelledby="reviewTitle">
@@ -221,7 +244,7 @@ var P=[['LUT Pack','Cinematic color grading presets.','Professional LUTs','data:
 var Q=[],artwork=P.map(x=>x[3]);
 var WIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>';
 var MAC='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.9-.8-3.1-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.5 1.3-2.6 0 0-2.4-.9-2.4-3.8zM14.1 5.8c.6-.8 1.1-1.8.9-2.8-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.7 1 .1 2-.5 2.8-1.3z"/></svg>';
-var V=['authPage','home','shop','detail','result'].reduce(function(o,k){o[k]=document.getElementById(k);return o},{});
+var V=['authPage','home','shop','detail','loadingView','result'].reduce(function(o,k){o[k]=document.getElementById(k);return o},{});
 function $(i){return document.getElementById(i)}
 var OV={};
 function selectProducts(sw){
@@ -249,11 +272,28 @@ function accountUrl(mode,key){
 }
 let catalogLoaded=location.pathname==='/preview';
 let catalogRequest;
+function loadingView(label,layout){
+  show('loadingView')
+  $('loadingText').textContent=label
+  const grid=$('loadingGrid')
+  grid.className=layout
+  const cover='<div class="placeholder cover"></div>'
+  const info='<div class="placeholder title"></div><div class="placeholder copy"></div><div class="placeholder copy short"></div><div class="placeholder pill"></div>'
+  grid.innerHTML=layout==='sg'?('<div class="sc">'+cover+info+'</div>').repeat(4):
+    layout==='dg'?cover+'<div class="di">'+info+'</div>':''
+  window.scrollTo(0,0)
+}
+function watchCover(img){
+  const done=()=>img.classList.remove('pendingImage')
+  img.onload=img.onerror=done
+  img.classList.toggle('pendingImage',!img.complete)
+}
 function route(){
 const accountMode=new URLSearchParams(location.search).get('account');
 if(accountMode==='sign-up'||accountMode==='sign-in'){show('authPage');return}
 if(!catalogLoaded && /^#(pay-|premiere-pro|davinci-resolve|filmora)/.test(location.hash)){
-  show('result');$('rt').textContent='Loading products?';$('rd').textContent='';
+  const category=Object.hasOwn(S,location.hash.slice(1))
+  loadingView(category?'Loading products…':'Loading product details…',category?'sg':'dg')
   if(!catalogRequest)catalogRequest=fetch('/store-products',{cache:'no-store',signal:AbortSignal.timeout(12000)})
     .then(response=>response.ok?response.json():null)
     .then(items=>{if(Array.isArray(items))window.catalog=items})
@@ -271,26 +311,27 @@ if(h.startsWith('payment-success')||h==='payment-failed'){
 if(pay && r && r.i!==undefined){
   const key=h.slice(4);
   if(!window.storeAuthReady){
-    show('result');$('rt').textContent='Checking your account?';$('rd').textContent='';return
+    loadingView('Checking your account…','');return
   }
   if(!window.Clerk?.session){location.replace(accountUrl('sign-up',key));return}
   if(!ov(r.sw,r.i)){location.assign('https://instagram.com/connect_with_kartik');return}
   const listing=ov(r.sw,r.i)[1], includes=Q[r.i][3];
   history.replaceState(null,'','#'+key);
   route();
-  window.reviewPurchase(key,listing,includes);return
+  window.reviewPurchase(key,listing,includes);watchCover($('reviewImage'));return
 }
 if(!r){show('home');document.title='Kartik \u00b7 Portfolio';return}
 var n=S[r.sw],ic=document.querySelector('.pc[data-k="'+r.sw+'"] img').src;
 if(r.i===undefined){
 $('si').src=ic;$('st').textContent=n;
 $('sg').innerHTML=P.map(function(x,i){return '<article class="sc" data-i="'+i+'"><div class="pv"><img src="'+x[3]+'" alt="'+x[0]+' box"></div><div class="sb"><h3>'+x[0]+'</h3><p>'+x[1]+' '+x[2]+' For '+n+'.</p><div class="pr">'+price(Q[i],ov(r.sw,i))+'</div>'+buy(ov(r.sw,i),r.sw,i)+'</div></article>'}).join('');
+$('sg').querySelectorAll('.pv img').forEach(watchCover);
 if(!P.length)$('sg').textContent='No products available yet.';show('shop');document.title=n+' products \u00b7 Kartik'}
 else{var x=P[r.i],q=Q[r.i];$('paymentNotice').textContent='';
 $('db').setAttribute('href','#'+r.sw);$('di').src=x[3];$('di').alt=x[0]+' box';$('dt').textContent=x[0]+' for '+n;$('dp').innerHTML=price(q,ov(r.sw,r.i));$('dbuy').innerHTML=buy(ov(r.sw,r.i),r.sw,r.i);$('dd').textContent=q[4];
 $('dl').innerHTML=[['Includes',q[3]],['Software',n],['Type','Digital download']].map(function(a){return '<div><span>'+a[0]+'</span><strong>'+a[1]+'</strong></div>'}).join('');
 $('dc').innerHTML='<span>'+WIN+'Windows</span><span>'+MAC+'Mac</span><span><img src="'+ic+'" alt="">'+n+'</span>';
-show('detail');document.title=x[0]+' \u00b7 Kartik'}
+watchCover($('di'));show('detail');document.title=x[0]+' \u00b7 Kartik'}
 window.scrollTo(0,0)}
 document.querySelectorAll('.pc').forEach(function(c){c.addEventListener('click',function(e){if(e.target.closest('a'))return;location.hash=c.dataset.k})});
 $('sg').addEventListener('click',function(e){if(e.target.closest('a'))return;var c=e.target.closest('.sc');if(c)location.hash=location.hash.slice(1)+'-'+Q[c.dataset.i][0]});

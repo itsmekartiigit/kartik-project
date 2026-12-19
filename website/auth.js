@@ -64,12 +64,14 @@ async function initialize() {
   }
   signOut.onclick = async () => {
     signOut.disabled = true
+    signOut.lastChild.textContent = 'Signing out…'
     try {
       await clerk.signOut({ redirectUrl: location.origin + '/' })
     } catch {
       profileError.textContent = 'Could not sign out. Please try again.'
     } finally {
       signOut.disabled = false
+      signOut.lastChild.textContent = 'Sign out'
     }
   }
   clerk.addListener(({ user }) => {

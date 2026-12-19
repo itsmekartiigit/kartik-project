@@ -7,6 +7,13 @@
   const clock = document.getElementById('paymentTime')
   loader.addEventListener('cancel', event => event.preventDefault())
 
+  function showLoading(target, text) {
+    const label = document.createElement('span')
+    label.className = 'waitLabel'
+    label.setAttribute('role', 'status')
+    label.textContent = text
+    target.replaceChildren(label)
+  }
   async function withCountdown(checking, work) {
     const duration = checking ? 30000 : 90000
     const deadline = Date.now() + duration
@@ -157,7 +164,7 @@
     row.append(download)
     download.onclick = async () => {
       download.disabled = true
-      message.textContent = 'Preparing download…'
+      showLoading(message, 'Preparing download…')
       try {
         const blob = await request(session, {action:'download', orderId:order.orderId}, new AbortController().signal)
         if (session !== window.Clerk.session) return
@@ -179,7 +186,7 @@
     const session = window.Clerk?.session
     if (!session) return
     owner = session.id
-    list.textContent = 'Loading orders…'
+    showLoading(list, 'Loading orders…')
     orders.showModal()
     try {
       const data = await request(session, {action:'orders'}, new AbortController().signal)
@@ -239,7 +246,7 @@
       const coupon = input.value.trim()
       if (!coupon) { feedback.textContent = 'Enter a coupon code to apply it.'; return }
       apply.disabled = purchase.disabled = input.disabled = true
-      feedback.textContent = 'Checking coupon…'
+      showLoading(feedback, 'Checking coupon…')
       try {
         const result = await request(session, {action:'quote', product, coupon}, controller.signal)
         if (controller.signal.aborted) return

@@ -118,7 +118,7 @@ if (onAccountPage) {
     summary.querySelector('img').src = software.querySelector('img').src
     summary.querySelector('strong').textContent = product.name
     summary.querySelector('p').textContent = software.querySelector('h3').textContent +
-      (product.cash ? ' · ₹' + product.price : '')
+      (product.cash ? ' · Pay ₹' + product.price : '')
     summary.hidden = false
   }
 }

@@ -148,8 +148,15 @@ function selectProducts(sw){
  });
 }
 function ov(sw,i){return OV[sw+'-'+Q[i][0]]}
-function price(q,o){var y=o?'\u20b9':'$',a=o?o[0]:q[1],b=o?o[1]:q[2];if(b<a)return '<b>Selling price '+y+a+'</b><span>Listing price '+y+b+'</span>';if(b===a)return '<b>'+y+a+'</b>';return '<b>'+y+a+'</b><s>'+y+b+'</s><em>'+Math.round((1-a/b)*100)+'% off</em>'}
-function buy(o,sw,i){return '<a class="buy" href="#pay-'+sw+'-'+Q[i][0]+'">Buy now</a>'}
+function price(q,o){
+  const currency=o?'₹':'$', selling=q[1], listing=q[2];
+  const crossed=selling===listing?'':'<s aria-label="Selling price '+currency+selling+'">'+currency+selling+'</s>';
+  return crossed+'<span>Listing price</span> <b>'+currency+listing+'</b>'
+}
+function buy(o,sw,i){
+  const label=o?'Buy Now · Pay ₹'+o[0]:'Buy Now · $'+Q[i][1];
+  return '<a class="buy" href="#pay-'+sw+'-'+Q[i][0]+'">'+label+'</a>'
+}
 function parse(h){for(var k in S){if(h===k||h.startsWith(k+'-'))selectProducts(k);if(h===k)return{sw:k};if(h.indexOf(k+'-')===0){var r=h.slice(k.length+1);for(var i=0;i<Q.length;i++)if(Q[i][0]===r)return{sw:k,i:i}}}return null}
 function show(w){for(var k in V)V[k].hidden=(k!==w)}
 function accountUrl(mode,key){

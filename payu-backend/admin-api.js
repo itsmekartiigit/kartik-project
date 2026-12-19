@@ -21,6 +21,25 @@ module.exports=async function admin(req,res,send){
   try{input=JSON.parse(raw)}catch{return send(400,'Invalid JSON')}
   const {action,id,items,version}=input
   const json=data=>send(200,JSON.stringify(data),'application/json')
+  if(action==='diagnostics'){
+    try{
+      const storage=await atlas()
+      await storage.db.command({ping:1})
+      return json({connected:true})
+    }catch(error){
+      const causes=[error,...Array.from(error.reason?.servers?.values?.()||[],s=>s.error)].filter(Boolean)
+      const checks=causes.map(e=>{
+        const message=e.message||''
+        if(e.code===18||/authentication failed|bad auth/i.test(message))return 'authentication'
+        if(e.code===13)return 'database permissions'
+        if(/ENOTFOUND|querySrv|EAI_AGAIN|ECONNREFUSED.*DNS/i.test(message))return 'DNS'
+        if(/certificate|TLS|SSL/i.test(message))return 'TLS handshake'
+        if(/timed out|timeout|ECONNRESET|closed|IP whitelist|IP access/i.test(message))return 'network access'
+        return e.name
+      })
+      return json({connected:false,checks:[...new Set(checks)]})
+    }
+  }
   const db=await atlas()
   if(action==='report')return json(await db.report())
   const current=await db.catalog(seed)

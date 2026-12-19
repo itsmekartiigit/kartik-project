@@ -46,7 +46,6 @@ h1 span{color:var(--or)}
 .pv{padding:18px 18px 0;display:grid;place-items:center}.pv img{width:100%;height:auto;max-height:400px;object-fit:contain;display:block;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
 .sb{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}.sb h3{font-size:20px}.sb p{color:var(--mute);font-size:15px;line-height:1.5;flex:1}
 .buy{align-self:flex-start;margin-top:6px;padding:10px 20px;border-radius:999px;background:#fff;color:#000;font-weight:600;text-decoration:none;font-size:14px}
-.checkoutAmount{display:block;margin-top:10px;font-size:14px;color:var(--ink);font-weight:500}
 @media(min-width:640px){.sg{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){.sg{grid-template-columns:repeat(4,1fr)}}
 .pr{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}.pr b{font-size:24px}.pr s{color:var(--mute);text-decoration:line-through;text-decoration-color:#ff6b5a;text-decoration-thickness:2px}.pr em{font-style:normal;font-size:12px;font-weight:600;background:#3a6e56;color:#fff;padding:3px 9px;border-radius:999px}
 .sc{cursor:pointer;transition:border-color .2s}.sc:hover{border-color:#3a6e56}
@@ -179,6 +178,19 @@ html:has(#storeIntro[open]){overflow:hidden}
 
 <section class="shop" id="result" hidden><a class="back" href="#home">&larr; Back to home</a><div class="po"><h1 id="rt"></h1><p class="pn" id="rd"></p></div></section>
 <div id="paymentToast" role="status" hidden>Payment not confirmed. If debited, check your payment status before retrying.</div>
+<dialog id="review" class="purchaseDialog" aria-labelledby="reviewTitle">
+  <button type="button" class="dismiss" aria-label="Close">&times;</button>
+  <h2 id="reviewTitle">Review purchase</h2>
+  <div class="reviewLine"><img id="reviewImage" alt=""><div><strong id="reviewName"></strong><p id="reviewDetails"></p></div></div>
+  <div class="reviewLine">Listing price <strong id="listingPrice"></strong></div>
+  <form id="couponForm">
+    <label for="couponInput">Coupon code (optional)</label>
+    <div class="reviewLine"><input id="couponInput" placeholder="Enter code" maxlength="32" autocomplete="off"><button id="applyCoupon">Apply</button></div>
+  </form>
+  <p id="couponMessage" role="status"></p>
+  <div class="reviewLine">Total <strong id="reviewTotal"></strong></div>
+  <button id="purchaseButton">Purchase</button>
+</dialog>
 <dialog id="purchaseSuccess" class="purchaseDialog" aria-labelledby="purchaseTitle">
   <button class="dismiss" type="button" aria-label="Close">&times;</button>
   <p class="zipHint">Get the ZIP file in <strong>My Orders</strong></p>
@@ -227,8 +239,7 @@ function price(q,o){
 }
 function buy(o,sw,i){
   const listing=Q[i][2], label='Buy Now · '+(o?'₹':'$')+listing;
-  const amount=o&&o[0]!==listing?'<small class="checkoutAmount">You pay ₹'+o[0]+' at checkout</small>':'';
-  return '<a class="buy" href="#pay-'+sw+'-'+Q[i][0]+'">'+label+'</a>'+amount
+  return '<a class="buy" href="#pay-'+sw+'-'+Q[i][0]+'">'+label+'</a>'
 }
 function parse(h){for(var k in S){if(h===k||h.startsWith(k+'-'))selectProducts(k);if(h===k)return{sw:k};if(h.indexOf(k+'-')===0){var r=h.slice(k.length+1);for(var i=0;i<Q.length;i++)if(Q[i][0]===r)return{sw:k,i:i}}}return null}
 function show(w){for(var k in V)V[k].hidden=(k!==w)}
@@ -263,10 +274,10 @@ if(pay && r && r.i!==undefined){
   }
   if(!window.Clerk?.session){location.replace(accountUrl('sign-up',key));return}
   if(!ov(r.sw,r.i)){location.assign('https://instagram.com/connect_with_kartik');return}
-  const amount=ov(r.sw,r.i)[0];
+  const listing=ov(r.sw,r.i)[1], includes=Q[r.i][3];
   history.replaceState(null,'','#'+key);
   route();
-  window.openPayment(key,amount);return
+  window.reviewPurchase(key,listing,includes);return
 }
 if(!r){show('home');document.title='Kartik \u00b7 Portfolio';return}
 var n=S[r.sw],ic=document.querySelector('.pc[data-k="'+r.sw+'"] img').src;

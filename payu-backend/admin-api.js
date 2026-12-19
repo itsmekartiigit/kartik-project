@@ -50,6 +50,8 @@ module.exports=async function admin(req,res,send){
   }
   if(action==='report')return json(await db.report())
   const current=await db.catalog(seed)
+  if(action==='coupons')return json(await require('./coupons').read(db.db))
+  if(action==='saveCoupons')return json({status:await require('./coupons').save(db.db,version,input.coupons,current.items)})
   if(action==='catalog')return json(current)
   if(action==='save'){
     try{validate(items)}catch{return send(400,'Check the catalog fields')}

@@ -75,3 +75,19 @@
   @keyframes tickPop { from { transform:scale(.3); opacity:0 } }
   @keyframes tickDraw { from { stroke-dashoffset:60 } }
 }
+
+#review { text-align:left; max-height:90dvh; overflow:auto; font-size:15px; padding:28px clamp(16px,5vw,24px) }
+#review h2 { padding-right:20px }
+.reviewLine { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:14px 0; overflow-wrap:anywhere }
+#reviewImage { width:72px; height:80px; object-fit:contain }
+#reviewDetails,#couponForm label { color:var(--mute); font-size:14px }
+#couponForm { border-top:1px solid #ffffff24; padding-top:16px }
+#couponForm .reviewLine { margin:8px 0 }
+#couponInput,#applyCoupon,#purchaseButton { padding:12px; border-radius:12px; border:1px solid #ffffff30; background:#ffffff0c; font:inherit; color:inherit }
+#couponInput { min-width:0; flex:1; font-size:16px; text-transform:uppercase }
+#review button { cursor:pointer }
+#review button:disabled { opacity:.6; cursor:wait }
+#couponMessage { color:#ffbd89; font-size:14px }
+#couponMessage.applied { color:#94e2ac }
+#purchaseButton { width:100%; background:#ffad65; color:#1d1209; font-weight:700 }
+#reviewTotal { font-size:22px }

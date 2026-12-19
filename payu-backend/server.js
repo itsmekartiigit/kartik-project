@@ -186,12 +186,15 @@ async function handle(req, res) {
     fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
     return;
   }
-  if (body.action) return send(400, 'Unknown action');
+  if (body.action && body.action !== "quote") return send(400, 'Unknown action');
   const product = body.product;
   const item = (await getItems()).find(p => p.visible && p.cash && p.sw + '-' + p.slug === product);
   if (!item) return send(400, 'Product is unavailable.');
-  const amount = item.price;
-  if (body.quote !== undefined && Number(body.quote) !== amount) return send(409, 'Price changed. Refresh the store before paying.');
+  const pricing = await require('./coupons').quote(useAtlas ? (await atlas()).db : null, item, body.coupon);
+  if (!pricing) return send(422, 'Coupon unavailable for this product.');
+  if (body.action === 'quote') return json(pricing);
+  const {amount, listing} = pricing;
+  if (Number(body.quote) !== amount || (body.listing !== undefined && Number(body.listing) !== listing)) return send(409, 'Price changed. Refresh the store before paying.');
   const id = 'lut_' + crypto.randomBytes(16).toString('hex');
   const order = await requestOrder(null, {
     order_id: id, order_amount: amount, order_currency: 'INR',

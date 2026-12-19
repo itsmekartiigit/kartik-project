@@ -8,7 +8,7 @@ const server = require('./server');
 test('checkout and verified return', async t => {
   const previous = catalog.slice();
   catalog.splice(0, catalog.length, {
-    sw:'premiere-pro', slug:'lut-pack', price:1, visible:true, cash:true
+    sw:'premiere-pro', slug:'lut-pack', price:12, original:1, visible:true, cash:true
   });
   t.after(() => catalog.splice(0, catalog.length, ...previous));
   const { generateKeyPair, exportJWK, SignJWT } = await import('jose');

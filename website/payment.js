@@ -193,7 +193,75 @@
     }
   })
 
-  window.openPayment = async (product, quote) => {
+  const review = document.getElementById('review')
+  const input = document.getElementById('couponInput')
+  const apply = document.getElementById('applyCoupon')
+  const purchase = document.getElementById('purchaseButton')
+  const feedback = document.getElementById('couponMessage')
+  const rupees = value => '₹' + value.toLocaleString('en-IN')
+  let reviewSession
+  window.addEventListener('hashchange', () => {
+    if (review.open && location.hash !== '#' + review.dataset.product) review.close()
+  })
+  window.addEventListener('store-auth', () => {
+    if (reviewSession !== window.Clerk?.session) review.close()
+  })
+  window.reviewPurchase = (product, listing, includes) => {
+    if (busy || review.open) return
+    const session = reviewSession = window.Clerk.session
+    review.dataset.product = product
+    document.getElementById('reviewName').textContent = document.getElementById('dt').textContent
+    document.getElementById('reviewImage').src = document.getElementById('di').src
+    document.getElementById('reviewDetails').textContent = includes
+    document.getElementById('listingPrice').textContent = rupees(listing)
+    let pricing
+    const controller = new AbortController()
+    review.onclose = () => controller.abort()
+    apply.disabled = purchase.disabled = input.disabled = false
+    function display(result) {
+      pricing = result
+      input.readOnly = !!result
+      input.value = result?.code || ''
+      apply.textContent = result ? 'Remove' : 'Apply'
+      feedback.classList.toggle('applied', !!result)
+      feedback.textContent = result ? 'Coupon applied. You save ' + rupees(result.discount) + '.' : ''
+      document.getElementById('reviewTotal').textContent = rupees(result?.amount ?? listing)
+    }
+    async function check() {
+      const coupon = input.value.trim()
+      if (!coupon) { feedback.textContent = 'Enter a coupon code to apply it.'; return }
+      apply.disabled = purchase.disabled = input.disabled = true
+      feedback.textContent = 'Checking coupon…'
+      try {
+        const result = await request(session, {action:'quote', product, coupon}, controller.signal)
+        if (controller.signal.aborted) return
+        if (result.listing !== listing) throw Error('409')
+        display(result)
+      } catch (error) {
+        if (controller.signal.aborted) return
+        feedback.textContent = error.message === '422' ? 'This coupon is invalid, expired or unavailable for this product.' :
+          error.message === '409' ? 'The price changed. Reload the store.' : 'Could not check the coupon. Try again.'
+      } finally {
+        if (!controller.signal.aborted) apply.disabled = purchase.disabled = input.disabled = false
+      }
+    }
+    document.getElementById('couponForm').onsubmit = event => {
+      event.preventDefault()
+      if (pricing) display(null)
+      else check()
+    }
+    input.oninput = () => { feedback.textContent = '' }
+    purchase.onclick = () => {
+      if (session !== window.Clerk.session) return review.close()
+      if (!pricing && input.value.trim()) return check()
+      review.close()
+      openPayment(product, pricing?.amount ?? listing, pricing?.code || '', listing)
+    }
+    display(null)
+    review.showModal()
+  }
+
+  async function openPayment(product, quote, coupon, listing) {
     if (busy) return
     busy = true
     toast.hidden = true
@@ -206,7 +274,7 @@
       const order = await withCountdown(false, async signal => {
         await Promise.all([loadSdk(), ready(signal)])
         if (location.hash !== '#' + product) return
-        return request(session, {product, quote}, signal)
+        return request(session, {product, quote, coupon, listing}, signal)
       })
       if (location.hash !== '#' + product || session !== window.Clerk.session) return
       if (!order.paymentSessionId || !order.orderId) throw new Error('Missing session')
@@ -232,7 +300,8 @@
       unconfirmed()
     } catch (error) {
       if (orderId) return unconfirmed()
-      notice.textContent = error.message === '409' ? 'The price changed. Reload the store to see the latest price.' :
+      notice.textContent = error.message === '422' ? 'Coupon no longer available. Review your purchase again.' :
+        error.message === '409' ? 'The price changed. Reload the store to see the latest price.' :
         error.message === '401' ? 'Your session expired. Please sign in again.' :
         'Checkout is unavailable. Please try again later.'
     } finally {

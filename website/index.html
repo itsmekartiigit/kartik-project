@@ -46,6 +46,7 @@ h1 span{color:var(--or)}
 .pv{padding:18px 18px 0;display:grid;place-items:center}.pv img{width:100%;height:auto;max-height:400px;object-fit:contain;display:block;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
 .sb{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}.sb h3{font-size:20px}.sb p{color:var(--mute);font-size:15px;line-height:1.5;flex:1}
 .buy{align-self:flex-start;margin-top:6px;padding:10px 20px;border-radius:999px;background:#fff;color:#000;font-weight:600;text-decoration:none;font-size:14px}
+.checkoutAmount{display:block;margin-top:10px;font-size:14px;color:var(--ink);font-weight:500}
 @media(min-width:640px){.sg{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){.sg{grid-template-columns:repeat(4,1fr)}}
 .pr{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}.pr b{font-size:24px}.pr s{color:var(--mute);text-decoration:line-through;text-decoration-color:#ff6b5a;text-decoration-thickness:2px}.pr em{font-style:normal;font-size:12px;font-weight:600;background:#3a6e56;color:#fff;padding:3px 9px;border-radius:999px}
 .sc{cursor:pointer;transition:border-color .2s}.sc:hover{border-color:#3a6e56}
@@ -61,7 +62,78 @@ html,body{overflow-x:hidden}
 @media(max-width:819px){.hero{gap:22px;padding-top:18px}.stage{max-width:240px}.card{max-width:210px;margin-top:-24px}h1{font-size:clamp(36px,11vw,52px)}.lead{font-size:16px;margin-top:12px}.cta{margin-top:18px}}
 @media(min-width:820px){.dg{grid-template-columns:1.1fr 1fr;align-items:start}}
 @media(min-width:820px){.hero{grid-template-columns:1.2fr 1fr;align-items:center;padding-top:36px}.top{grid-column:1/-1}.stage{justify-self:end}}
+/* Opening screen */
+#storeIntro{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:20px;background:radial-gradient(ellipse at 50% 42%,#321c10 0,transparent 54%),var(--bg);color:var(--ink);text-align:center}
+#storeIntro[open]{display:grid;place-content:center;justify-items:center;animation:introExit .38s 2.85s ease-in both}
+#storeIntro::backdrop{background:transparent}
+html:has(#storeIntro[open]){overflow:hidden}
+#storeIntro svg{width:min(330px,76vw,46vh);height:auto;overflow:visible}
+#storeIntro p{font-size:clamp(18px,3vw,23px);line-height:1.4;margin:12px 0 26px}
+#storeIntro strong{display:block;font:italic 800 clamp(26px,8.5vw,60px)/1.18 Fraunces,Georgia,serif;color:var(--or)}
+#storeIntro button{position:absolute;right:20px;top:max(18px,env(safe-area-inset-top));padding:11px 17px;font:500 14px Outfit,system-ui;color:var(--ink);border:1px solid #ffffff30;border-radius:30px;background:#ffffff06;cursor:pointer}
+#storeIntro button:hover{background:#ffffff16}
+.introTrack{width:150px;height:3px;overflow:hidden;background:#ffffff20;border-radius:8px}
+.introTrack::after{content:"";display:block;height:100%;background:var(--or);animation:introLoad 2.85s ease-in-out both;transform-origin:left}
+#storeIntro .monitor,#storeIntro .desktopWindow{transform-box:fill-box;transform-origin:center bottom;animation:monitorOpen .85s cubic-bezier(.2,.85,.28,1.15) both}
+#storeIntro .desktopWindow{transform-origin:center;animation:windowOpen .65s .95s cubic-bezier(.15,.8,.3,1.1) both}
+#storeIntro .pointer{animation:cursorMove 1.5s .45s ease-in-out both}
+@keyframes monitorOpen{from{transform:perspective(500px) rotateX(88deg);opacity:0}to{transform:perspective(500px) rotateX(0);opacity:1}}
+@keyframes windowOpen{from{transform:translateY(40px) scale(.08);opacity:0}to{transform:none;opacity:1}}
+@keyframes cursorMove{0%{opacity:0;transform:translate(260px,110px)}35%,45%{opacity:1;transform:translate(169px,85px)}100%{opacity:1;transform:translate(237px,127px)}}
+@keyframes introLoad{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes introExit{to{opacity:0}}
+@media(max-height:440px){#storeIntro strong{font-size:30px}#storeIntro p{margin:4px 0 12px}#storeIntro button{top:8px;right:10px}}
+@media(prefers-reduced-motion:reduce){#storeIntro[open],#storeIntro .monitor,#storeIntro .desktopWindow,#storeIntro .pointer,.introTrack::after{animation:none}#storeIntro .pointer,.introTrack{display:none}}
 </style><link rel="stylesheet" href="/auth.css"><link rel="stylesheet" href="/payment.css"></head><body>
+<dialog id="storeIntro" aria-labelledby="introTip">
+  <svg viewBox="0 0 340 226" aria-hidden="true">
+    <defs>
+      <linearGradient id="introMetal" x2="0" y2="1"><stop stop-color="#70675f"/><stop offset=".65" stop-color="#e3d6c8"/><stop offset="1" stop-color="#8d8176"/></linearGradient>
+      <linearGradient id="introSky" x2=".3" y2="1"><stop stop-color="#773326"/><stop offset=".6" stop-color="#ff782b"/><stop offset="1" stop-color="#ffce81"/></linearGradient>
+    </defs>
+    <ellipse cx="170" cy="210" rx="105" ry="7" fill="#000" opacity=".42"/>
+    <path d="M151 164h38l6 35 24 6v5h-98v-5l24-6z" fill="url(#introMetal)"/>
+    <rect x="121" y="205" width="98" height="3" rx="1.5" fill="#f8e4cf"/>
+    <g class="monitor">
+      <rect x="24" y="8" width="292" height="173" rx="13" fill="#141516" stroke="#c4b7a9" stroke-width="2"/>
+      <rect x="32" y="16" width="276" height="153" rx="6" fill="#251e1a"/>
+      <circle cx="170" cy="89" r="22" fill="#ff7a1a"/>
+      <path d="M165 79l15 10-15 10z" fill="#23140d"/>
+      <g class="desktopWindow">
+        <rect x="42" y="24" width="256" height="137" rx="7" fill="#111518" stroke="#655549"/>
+        <circle cx="53" cy="32" r="2.6" fill="#ff7650"/><circle cx="62" cy="32" r="2.6" fill="#ffc45b"/><circle cx="71" cy="32" r="2.6" fill="#89d2a0"/>
+        <rect x="49" y="40" width="242" height="84" rx="3" fill="url(#introSky)"/>
+        <circle cx="201" cy="80" r="26" fill="#ffdf95"/>
+        <path fill="#b34a24" d="M49 91l43-22 64 35 35-16 23 9 43-32 34 19v40H49z"/>
+        <path fill="#542822" d="M49 80l39 15 28-9 55 30 30-9 59-22 31 9v30H49z"/>
+        <path fill="#221a1c" d="M49 101l42 7 40-4 51 20H49zM189 124l62-13 40-15v28z"/>
+        <path stroke="#ff8740" stroke-width="8" stroke-dasharray="47 3 78 3 61 3 47" d="M49 135h242"/>
+        <path stroke="#599e8c" stroke-width="6" stroke-dasharray="88 3 54 3 62 3 29" d="M49 147h242"/>
+        <path stroke="white" stroke-width="1.5" d="M178 128v26"/>
+      </g>
+      <path class="pointer" d="M0 0l3 20 5-6 5 9 4-2-5-9 8-1z" fill="white" stroke="#191713" stroke-width="1.5" stroke-linejoin="round"/>
+    </g>
+  </svg>
+  <p id="introTip"><strong>View on desktop</strong> for a better experience</p>
+  <div class="introTrack" aria-hidden="true"></div>
+  <button type="button">Skip intro</button>
+</dialog>
+<script>
+(() => {
+  const intro = document.getElementById('storeIntro');
+  if (location.pathname !== '/' || location.search || !['', '#home'].includes(location.hash) || !intro.showModal) return;
+  const dismiss = () => intro.close();
+  intro.querySelector('button').onclick = dismiss;
+  intro.onanimationend = event => { if (event.animationName === 'introExit') dismiss(); };
+  intro.showModal();
+  const fallback = setTimeout(dismiss, matchMedia('(prefers-reduced-motion: reduce)').matches ? 2200 : 3400);
+  window.addEventListener('hashchange', dismiss, {once:true});
+  intro.onclose = () => {
+    clearTimeout(fallback);
+    window.removeEventListener('hashchange', dismiss);
+  };
+})();
+</script>
 <main id="authPage" hidden>
   <a class="back" id="authBack" href="/">&larr; Back to store</a>
   <div class="authLayout">
@@ -154,8 +226,9 @@ function price(q,o){
   return crossed+'<span>Listing price</span> <b>'+currency+listing+'</b>'
 }
 function buy(o,sw,i){
-  const label=o?'Buy Now · Pay ₹'+o[0]:'Buy Now · $'+Q[i][1];
-  return '<a class="buy" href="#pay-'+sw+'-'+Q[i][0]+'">'+label+'</a>'
+  const listing=Q[i][2], label='Buy Now · '+(o?'₹':'$')+listing;
+  const amount=o&&o[0]!==listing?'<small class="checkoutAmount">You pay ₹'+o[0]+' at checkout</small>':'';
+  return '<a class="buy" href="#pay-'+sw+'-'+Q[i][0]+'">'+label+'</a>'+amount
 }
 function parse(h){for(var k in S){if(h===k||h.startsWith(k+'-'))selectProducts(k);if(h===k)return{sw:k};if(h.indexOf(k+'-')===0){var r=h.slice(k.length+1);for(var i=0;i<Q.length;i++)if(Q[i][0]===r)return{sw:k,i:i}}}return null}
 function show(w){for(var k in V)V[k].hidden=(k!==w)}

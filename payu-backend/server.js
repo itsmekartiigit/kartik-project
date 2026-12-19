@@ -23,6 +23,9 @@ const amount = 99;
 const paid = new Set();
 
 async function requestOrder(id, data) {
+  if (!CASHFREE_KEY || !CASHFREE_SECRET || /^(your_|replace_)/i.test(CASHFREE_KEY)) {
+    throw new Error('Missing credentials');
+  }
   const response = await fetch(orders + (id ? '/' + id : ''), {
     method: data ? 'POST' : 'GET',
     headers: {
@@ -34,7 +37,11 @@ async function requestOrder(id, data) {
     body: data && JSON.stringify(data),
     signal: AbortSignal.timeout(15000)
   });
-  if (!response.ok) throw new Error('Cashfree HTTP ' + response.status);
+  if (!response.ok) {
+    const error = new Error('Cashfree HTTP ' + response.status);
+    error.gatewayStatus = response.status;
+    throw error;
+  }
   return response.json();
 }
 
@@ -117,6 +124,12 @@ const server = http.createServer((req, res) => {
   handle(req, res).catch(error => {
     console.error(/^Cashfree HTTP \d+$/.test(error.message) ? error.message : error.name);
     if (!res.headersSent) res.writeHead(502, { 'Content-Type': 'text/plain' });
+    if (req.url === '/checkout') {
+      if (error.message === 'Missing credentials') return res.end('The seller needs to configure Cashfree credentials.');
+      if ([401,403].includes(error.gatewayStatus)) return res.end('Cashfree denied access. The seller should check the API keys and account permissions.');
+      if (error.gatewayStatus) return res.end('Cashfree rejected checkout (HTTP ' + error.gatewayStatus + '). Please contact the seller.');
+      if (error.code === 'ERR_INVALID_URL') return res.end('The seller needs to configure the checkout return URL.');
+    }
     res.end('Cashfree could not process this request. Please contact the seller before retrying.');
   });
 });

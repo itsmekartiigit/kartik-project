@@ -17,6 +17,8 @@ const path = require('path');
 
 const { CASHFREE_KEY, CASHFREE_SECRET, CASHFREE_ENV = 'test', SITE_URL, PUBLIC_API_URL } = process.env;
 const live = CASHFREE_ENV === 'live';
+const backend = process.env.RENDER_EXTERNAL_URL || PUBLIC_API_URL || 'https://kartik-cashfree-backend.onrender.com';
+const storefront = SITE_URL || 'https://kartik-project-five.vercel.app';
 const orders = (live ? 'https://api.cashfree.com' : 'https://sandbox.cashfree.com') + '/pg/orders';
 const product = 'premiere-pro-lut-pack';
 const amount = 99;
@@ -70,7 +72,7 @@ async function handle(req, res) {
   if (url.pathname === '/health') return send(200, 'ok');
   if (req.method === 'GET' && url.pathname === '/cashfree/return') {
     const ok = await verify(url.searchParams.get('order_id'));
-    return res.writeHead(303, { Location: new URL(ok ? '#payment-success' : '#payment-failed', SITE_URL).href }).end();
+    return res.writeHead(303, { Location: new URL(ok ? '#payment-success' : '#payment-failed', storefront).href }).end();
   }
   if (req.method !== 'POST' || !['/checkout','/cashfree/webhook'].includes(url.pathname)) {
     return send(404, 'Not found');
@@ -106,8 +108,8 @@ async function handle(req, res) {
     order_tags: { product },
     customer_details: { customer_id: id, customer_name: name, customer_email: email, customer_phone: phone },
     order_meta: {
-      return_url: new URL('/cashfree/return?order_id=' + id, PUBLIC_API_URL).href,
-      notify_url: new URL('/cashfree/webhook', PUBLIC_API_URL).href
+      return_url: new URL('/cashfree/return?order_id=' + id, backend).href,
+      notify_url: new URL('/cashfree/webhook', backend).href
     }
   });
   if (!order.payment_session_id) throw new Error('Missing session');

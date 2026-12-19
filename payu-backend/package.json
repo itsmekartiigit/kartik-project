@@ -1,6 +1,13 @@
 {
   "name": "payu-backend",
   "version": "1.0.0",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" }
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
+  }
 }

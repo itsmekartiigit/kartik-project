@@ -1,0 +1,63 @@
+﻿#account {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 10px 0 auto;
+}
+#account button:is(#signIn, #signUp) {
+  font: 600 15px Outfit, sans-serif;
+  cursor: pointer;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-radius: 24px;
+  padding: 10px 14px;
+  white-space: nowrap;
+}
+#account button#signUp { background: var(--or); color: var(--bg) }
+#account button#signIn:hover { color: var(--or) }
+#authStatus { grid-column: 1/-1; color: var(--mute); text-align: right }
+@media(max-width: 400px) {
+  #account { margin-right: 5px }
+  #account button:is(#signIn, #signUp) { padding: 9px 7px; font-size: 14px }
+}
+#authPage {
+  min-height: 100svh;
+  padding: 28px max(24px, (100vw - 1060px)/2) 44px;
+  background: radial-gradient(ellipse at 15% 38%, #40200f77, transparent 55%);
+}
+.authLayout {
+  min-height: calc(100svh - 130px);
+  display: grid;
+  grid-template-columns: 1fr minmax(380px, 420px);
+  align-items: center;
+  gap: 6vw;
+  padding-top: 24px;
+}
+#authHeading { font-size: clamp(52px, 6vw, 84px); color: var(--or); margin: 26px 0 18px }
+#authHint { color: var(--mute); font-size: 19px }
+#authProduct:not([hidden]) {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 26px;
+  padding: 14px;
+  background: #100f0e;
+  border: 1px solid #533621;
+  border-radius: 18px;
+  max-width: 390px;
+}
+#authProduct img { width: 50px; border-radius: 12px }
+#authProduct p { color: var(--mute); margin-top: 4px }
+#authWidget { min-width: 0; color-scheme: light }
+#authWidget input { font-size: 16px }
+#authWidget h1 { font: 600 23px/1.2 Outfit, sans-serif }
+@media(max-width: 819px) {
+  #authPage { padding: 16px 12px 36px }
+  .authLayout { display: block; max-width: 420px; margin: auto; padding-top: 18px }
+  #authHeading, #authBrand { display: none }
+  #authHint { font-size: 16px; text-align: center; margin-bottom: 12px }
+  #authProduct:not([hidden]) { margin: 0 auto 16px; padding: 10px; max-width: none }
+  #authProduct img { width: 38px }
+  #authWidget .cl-card { padding-inline: clamp(12px, 5vw, 28px) }
+}

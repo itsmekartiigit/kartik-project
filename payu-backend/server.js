@@ -10,6 +10,7 @@ if (require('fs').existsSync('.env')) {
   }
 }
 
+const verifySession = require('./session');
 const http = require('http');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -20,8 +21,8 @@ const live = CASHFREE_ENV === 'live';
 const backend = process.env.RENDER_EXTERNAL_URL || PUBLIC_API_URL || 'https://kartik-cashfree-backend.onrender.com';
 const storefront = SITE_URL || 'https://kartik-project-five.vercel.app';
 const orders = (live ? 'https://api.cashfree.com' : 'https://sandbox.cashfree.com') + '/pg/orders';
-const product = 'premiere-pro-lut-pack';
-const amount = 1;
+const catalog = require('./catalog.json');
+
 const paid = new Set();
 
 async function requestOrder(id, data) {
@@ -47,16 +48,20 @@ async function requestOrder(id, data) {
   return response.json();
 }
 
-async function verify(id) {
+async function verify(id, userId) {
   if (!/^lut_[a-f0-9]{32}$/.test(id)) return false;
   const order = await requestOrder(id);
+  if (userId && order.customer_details?.customer_id !== userId) return false;
+  const product = order.order_tags?.product;
+  const amount = Number(order.order_tags?.price ?? (product === 'premiere-pro-lut-pack' ? 1 : 0));
+  if (!product || !Number.isSafeInteger(amount) || amount < 1) return false;
   if (order.order_id !== id || order.order_status !== 'PAID' ||
       order.order_currency !== 'INR' || Number(order.order_amount) !== amount ||
       order.order_tags?.product !== product) return false;
   if (!paid.has(id)) {
     const buyer = order.customer_details;
-    const record = { txnid: id, product, amount, name: buyer.customer_name,
-      email: buyer.customer_email, phone: buyer.customer_phone, at: new Date().toISOString() };
+    const record = { txnid: id, product, amount, userId: buyer.customer_id, name: buyer.customer_name,
+      email: buyer.customer_email, phone: order.order_tags?.checkout === 'modal' ? undefined : buyer.customer_phone, at: new Date().toISOString() };
     fs.appendFileSync(path.join(__dirname, 'orders.jsonl'), JSON.stringify(record) + '\n');
     paid.add(id);
   }
@@ -99,30 +104,31 @@ async function handle(req, res) {
     return send(200, 'ok');
   }
   const body = Object.fromEntries(new URLSearchParams(raw));
-  const name = (body.name || '').trim().slice(0, 60);
-  const email = (body.email || '').trim();
-  const phone = (body.phone || '').trim();
-  if (body.product !== product || !name || !/^\S+@\S+\.\S+$/.test(email) || !/^\d{10}$/.test(phone)) {
-    return send(400, 'Check the product, full name, email and 10-digit phone number.');
+  const userId = await verifySession(body.sessionToken, storefront);
+  if (!userId) return send(401, 'Please sign in to the store again before purchasing.');
+  const json = data => res.writeHead(200, {'Content-Type':'application/json'}).end(JSON.stringify(data));
+  if (body.action === 'status') {
+    return json({ paid: await verify(body.orderId, userId) });
   }
+  const product = body.product;
+  const item = catalog.find(p => p.visible && p.cash && p.sw + '-' + p.slug === product);
+  if (!item) return send(400, 'Product is unavailable.');
+  const amount = item.price;
+  if (body.quote !== undefined && Number(body.quote) !== amount) return send(409, 'Price changed. Refresh the store before paying.');
   const id = 'lut_' + crypto.randomBytes(16).toString('hex');
   const order = await requestOrder(null, {
     order_id: id, order_amount: amount, order_currency: 'INR',
-    order_tags: { product },
-    customer_details: { customer_id: id, customer_name: name, customer_email: email, customer_phone: phone },
+    order_tags: { product, price: String(amount), checkout: 'modal' },
+    // Cashfree requires a phone field even for digital orders without contact details.
+    customer_details: { customer_id: userId, customer_phone: process.env.CASHFREE_PLACEHOLDER_PHONE || '0000000000' },
     order_meta: {
       return_url: new URL('/cashfree/return?order_id=' + id, backend).href,
       notify_url: new URL('/cashfree/webhook', backend).href
     }
   });
   if (!order.payment_session_id) throw new Error('Missing session');
-  const session = JSON.stringify(order.payment_session_id).replace(/</g, '\\u003c');
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end('<!doctype html><meta name="viewport" content="width=device-width"><title>Checkout</title>' +
-    '<p id="status">Opening Cashfree checkout...</p><script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>' +
-    '<script>function failed(){document.getElementById("status").textContent="Could not open checkout. Please return to the store and try again."}' +
-    'try{Cashfree({mode:"' + (live ? 'production' : 'sandbox') + '"}).checkout({paymentSessionId:' +
-    session + ',redirectTarget:"_self"}).then(function(r){if(r&&r.error)failed()}).catch(failed)}catch(e){failed()}</script>');
+  return json({ orderId: id, paymentSessionId: order.payment_session_id,
+    mode: live ? 'production' : 'sandbox' });
 }
 
 const server = http.createServer((req, res) => {

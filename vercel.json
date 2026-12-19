@@ -3,6 +3,10 @@
   "outputDirectory": "website",
   "rewrites": [
     {
+      "source": "/checkout-health",
+      "destination": "https://kartik-project-kxy9.onrender.com/health"
+    },
+    {
       "source": "/checkout",
       "destination": "https://kartik-project-kxy9.onrender.com/checkout"
     },

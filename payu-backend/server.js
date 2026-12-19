@@ -16,117 +16,109 @@ const fs = require('fs');
 const path = require('path');
 
 const { CASHFREE_KEY, CASHFREE_SECRET, CASHFREE_ENV = 'test', SITE_URL, PUBLIC_API_URL } = process.env;
-const CASHFREE_URL = CASHFREE_ENV === 'live' ? 'https://secure.cashfree.com/payments/collection' : 'https://test.cashfree.com/payments/collection';
+const live = CASHFREE_ENV === 'live';
+const orders = (live ? 'https://api.cashfree.com' : 'https://sandbox.cashfree.com') + '/pg/orders';
+const product = 'premiere-pro-lut-pack';
+const amount = 99;
+const paid = new Set();
 
-// Prices live here, keys match website product ids
-const CATALOG = {
-  'premiere-pro-lut-pack': { name: 'Premiere Pro LUT Pack', amount: '99.00' },
-};
-
-const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-// Cashfree signature: key|txnid|amount|productinfo|customer|email|udf1|udf2|udf3|udf4|udf5|salt
-const cashfreeSignature = (f) => sha([f.key, f.txnid, f.amount, f.productinfo, f.customer, f.email, f.udf1, f.udf2, f.udf3, f.udf4, f.udf5, CASHFREE_SECRET].join('|'));
-
-function responseValid(p) {
-  const parts = [CASHFREE_SECRET, p.status, '', '', '', '', p.customer, p.email, p.udf5, p.udf4, p.udf3, p.udf2, p.udf1, p.amount, p.txnid, p.key];
-  if (p.additionalCharges) parts.unshift(p.additionalCharges);
-  return !!p.signature && sha(parts.join('|')) === String(p.signature).toLowerCase() && p.key === CASHFREE_KEY;
+async function requestOrder(id, data) {
+  const response = await fetch(orders + (id ? '/' + id : ''), {
+    method: data ? 'POST' : 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-version': '2025-01-01',
+      'x-client-id': CASHFREE_KEY,
+      'x-client-secret': CASHFREE_SECRET
+    },
+    body: data && JSON.stringify(data),
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok) throw new Error('Cashfree HTTP ' + response.status);
+  return response.json();
 }
 
-const paid = new Set();
-function markPaid(p) {
-  const item = CATALOG[p.udf1];
-  if (!item || Number(p.amount) !== Number(item.amount) || p.status !== 'success') return false;
-  if (paid.has(p.txnid)) return true;
-  paid.add(p.txnid);
-  const order = { txnid: p.txnid, product: p.udf1, amount: p.amount, name: p.customer, email: p.email, phone: p.phone, at: new Date().toISOString() };
-  console.log('PAID', order);
-  fs.appendFileSync(path.join(__dirname, 'orders.jsonl'), JSON.stringify(order) + '\n');
+async function verify(id) {
+  if (!/^lut_[a-f0-9]{32}$/.test(id)) return false;
+  const order = await requestOrder(id);
+  if (order.order_id !== id || order.order_status !== 'PAID' ||
+      order.order_currency !== 'INR' || Number(order.order_amount) !== amount ||
+      order.order_tags?.product !== product) return false;
+  if (!paid.has(id)) {
+    const buyer = order.customer_details;
+    const record = { txnid: id, product, amount, name: buyer.customer_name,
+      email: buyer.customer_email, phone: buyer.customer_phone, at: new Date().toISOString() };
+    fs.appendFileSync(path.join(__dirname, 'orders.jsonl'), JSON.stringify(record) + '\n');
+    paid.add(id);
+  }
   return true;
 }
 
-function parseBody(req) {
-  return new Promise((resolve) => {
-    let data = '';
-    req.on('data', (chunk) => { data += chunk; if (data.length > 1e5) req.destroy(); });
-    req.on('end', () => {
-      try {
-        resolve(Object.fromEntries(new URLSearchParams(data)));
-      } catch { resolve({}); }
-    });
-  });
-}
-
-function cors(res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-}
-
-const server = http.createServer(async (req, res) => {
-  cors(res);
-  if (req.method === 'OPTIONS') { return res.writeHead(204).end(); }
-
-  const url = new URL(req.url, `http://${req.headers.host}`);
-  const pathname = url.pathname;
-
-  // Health check
-  if (req.method === 'GET' && pathname === '/health') {
-    return res.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok');
+async function handle(req, res) {
+  const url = new URL(req.url, 'http://localhost');
+  const send = (status, text) => res.writeHead(status, {
+    'Content-Type': 'text/plain; charset=utf-8'
+  }).end(text);
+  res.setHeader('Cache-Control', 'no-store');
+  if (url.pathname === '/health') return send(200, 'ok');
+  if (req.method === 'GET' && url.pathname === '/cashfree/return') {
+    const ok = await verify(url.searchParams.get('order_id'));
+    return res.writeHead(303, { Location: new URL(ok ? '#payment-success' : '#payment-failed', SITE_URL).href }).end();
   }
-
-  // POST /checkout
-  if (req.method === 'POST' && pathname === '/checkout') {
-    const body = await parseBody(req);
-    const product = body.product;
-    const item = CATALOG[product];
-    const name = String(body.name || '').trim().slice(0, 60);
-    const email = String(body.email || '').trim();
-    const phone = String(body.phone || '').trim();
-    const customer = String(body.customer || '').trim();
-
-    if (!item || !name || !/^\S+@\S+\.\S+$/.test(email) || !/^\d{10}$/.test(phone) || !customer) {
-      return res.writeHead(400, { 'Content-Type': 'text/plain' }).end('Invalid details');
+  if (req.method !== 'POST' || !['/checkout','/cashfree/webhook'].includes(url.pathname)) {
+    return send(404, 'Not found');
+  }
+  let raw = '';
+  req.setEncoding('utf8');
+  for await (const chunk of req) {
+    raw += chunk;
+    if (raw.length > 100000) return send(413, 'Request too large');
+  }
+  if (url.pathname === '/cashfree/webhook') {
+    const timestamp = req.headers['x-webhook-timestamp'];
+    const signature = Buffer.from(req.headers['x-webhook-signature'] || '', 'base64');
+    const expected = crypto.createHmac('sha256', CASHFREE_SECRET).update(timestamp + raw).digest();
+    if (!timestamp || signature.length !== expected.length ||
+        !crypto.timingSafeEqual(signature, expected)) return send(401, 'Invalid signature');
+    const event = JSON.parse(raw);
+    if (event.type === 'PAYMENT_SUCCESS_WEBHOOK' && !await verify(event.data.order.order_id)) {
+      return send(409, 'Order not confirmed');
     }
-
-    const f = {
-      key: CASHFREE_KEY,
-      txnid: 'T' + Date.now() + crypto.randomBytes(4).toString('hex'),
-      amount: item.amount,
-      productinfo: item.name,
-      customer,
-      email,
-      phone,
-      udf1: product,
-      surl: PUBLIC_API_URL + '/cashfree/success',
-      furl: PUBLIC_API_URL + '/cashfree/failure'
-    };
-    f.signature = cashfreeSignature(f);
-
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    return res.end('<!doctype html><title>Redirecting to Cashfree</title><body onload="document.forms[0].submit()"><form method="POST" action="' + CASHFREE_URL + '">' +
-      Object.entries(f).map(([k, v]) => '<input type="hidden" name="' + k + '" value="' + esc(v) + '">').join('') + '<noscript><button>Continue to Cashfree</button></noscript></form>Redirecting to Cashfree...</body>');
+    return send(200, 'ok');
   }
-
-  // POST /cashfree/success or /cashfree/failure
-  if (req.method === 'POST' && (pathname === '/cashfree/success' || pathname === '/cashfree/failure')) {
-    const body = await parseBody(req);
-    const ok = responseValid(body) && markPaid(body);
-    res.writeHead(303, { 'Location': SITE_URL + (ok ? '#payment-success' : '#payment-failed') });
-    return res.end();
+  const body = Object.fromEntries(new URLSearchParams(raw));
+  const name = (body.name || '').trim().slice(0, 60);
+  const email = (body.email || '').trim();
+  const phone = (body.phone || '').trim();
+  if (body.product !== product || !name || !/^\S+@\S+\.\S+$/.test(email) || !/^\d{10}$/.test(phone)) {
+    return send(400, 'Check the product, full name, email and 10-digit phone number.');
   }
+  const id = 'lut_' + crypto.randomBytes(16).toString('hex');
+  const order = await requestOrder(null, {
+    order_id: id, order_amount: amount, order_currency: 'INR',
+    order_tags: { product },
+    customer_details: { customer_id: id, customer_name: name, customer_email: email, customer_phone: phone },
+    order_meta: {
+      return_url: new URL('/cashfree/return?order_id=' + id, PUBLIC_API_URL).href,
+      notify_url: new URL('/cashfree/webhook', PUBLIC_API_URL).href
+    }
+  });
+  if (!order.payment_session_id) throw new Error('Missing session');
+  const session = JSON.stringify(order.payment_session_id).replace(/</g, '\\u003c');
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.end('<!doctype html><meta name="viewport" content="width=device-width"><title>Checkout</title>' +
+    '<p id="status">Opening Cashfree checkout...</p><script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>' +
+    '<script>function failed(){document.getElementById("status").textContent="Could not open checkout. Please return to the store and try again."}' +
+    'try{Cashfree({mode:"' + (live ? 'production' : 'sandbox') + '"}).checkout({paymentSessionId:' +
+    session + ',redirectTarget:"_self"}).then(function(r){if(r&&r.error)failed()}).catch(failed)}catch(e){failed()}</script>');
+}
 
-  // POST /cashfree/webhook
-  if (req.method === 'POST' && pathname === '/cashfree/webhook') {
-    const body = await parseBody(req);
-    if (responseValid(body)) markPaid(body);
-    return res.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok');
-  }
-
-  res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
+const server = http.createServer((req, res) => {
+  handle(req, res).catch(error => {
+    console.error(/^Cashfree HTTP \d+$/.test(error.message) ? error.message : error.name);
+    if (!res.headersSent) res.writeHead(502, { 'Content-Type': 'text/plain' });
+    res.end('Cashfree could not process this request. Please contact the seller before retrying.');
+  });
 });
-
-const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Cashfree backend running on http://localhost:${PORT}`));
+if (require.main === module) server.listen(process.env.PORT || 3000);
+module.exports = server;

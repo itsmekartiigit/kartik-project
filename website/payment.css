@@ -1,0 +1,78 @@
+﻿html:has(#paymentLoader[open]) { overflow: hidden }
+#paymentLoader {
+  margin: auto;
+  width: min(390px, calc(100vw - 32px));
+  padding: clamp(22px, 5vw, 38px) 22px;
+  border: 1px solid #674126;
+  border-radius: 26px;
+  background: radial-gradient(ellipse at top, #442416, transparent 65%), #151310;
+  box-shadow: 0 28px 90px #0009;
+  text-align: center;
+  color: var(--ink);
+}
+#paymentLoader::backdrop { background: #080705d9; backdrop-filter: blur(7px) }
+.paymentDial {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 22px;
+  width: 112px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--or) var(--remaining), #573723 0);
+  box-shadow: 0 0 36px #ff7a1a1a;
+}
+#paymentTime {
+  display: grid;
+  place-items: center;
+  width: 102px;
+  height: 102px;
+  background: #211711;
+  border-radius: 50%;
+  font-size: 29px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.paymentStep { color: var(--or); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase }
+#paymentTitle { font: italic 700 36px/1.2 Fraunces, Georgia, serif; margin: 8px 0 }
+#paymentMessage { max-width: 29ch; margin: auto; font-size: 17px; line-height: 1.45 }
+#paymentLoader small { display: block; margin-top: 20px; color: var(--mute); font-size: 13px }
+@media(max-height: 440px) {
+  #paymentLoader { padding-block: 14px }
+  .paymentDial { width: 76px; margin-bottom: 8px }
+  #paymentTime { width: 68px; height: 68px; font-size: 20px }
+  #paymentTitle { font-size: 26px; margin: 4px 0 }
+  #paymentLoader small { margin-top: 8px }
+}
+
+#myOrders { background: none; border: 0; font: 500 14px Outfit, sans-serif; color: var(--or); cursor: pointer; padding: 10px }
+#paymentToast {
+  position: fixed; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); z-index: 99999; width: min(440px, 92vw);
+  padding: 16px 20px; border-radius: 16px; border: 1px solid #804321;
+  background: #2b1c13; color: #fff4ea; line-height: 1.45; box-shadow: 0 10px 35px #0009;
+}
+.purchaseDialog {
+  width: min(424px, 92vw); margin: auto; padding: 32px 24px;
+  border: 1px solid #58422f; border-radius: 26px; color: var(--ink);
+  background: radial-gradient(ellipse at top, #302317, #121312 74%);
+  text-align: center; box-shadow: 0 24px 84px #0009;
+}
+.purchaseDialog::backdrop { background: #050604c9; backdrop-filter: blur(6px) }
+.purchaseDialog .dismiss { position:absolute; top:8px; right:8px; width:40px; height:40px; border:0; color:var(--mute); background:transparent; font-size:26px; cursor:pointer; z-index:1 }
+.purchaseDialog h2 { font-size: clamp(23px, 5vw, 28px); margin-bottom: 22px }
+.zipHint { font-size: 15px; color: var(--mute); padding-inline: 16px }
+.zipHint strong { color: var(--ink) }
+#purchaseSuccess { overflow-x: hidden }
+#viewOrders { width: 100%; background: var(--or); color: var(--bg); border-radius: 24px; cursor:pointer; border:none; padding:14px; font:600 16px Outfit,sans-serif }
+.successTick { position:relative; width:80px; margin:28px auto 14px; filter:drop-shadow(0 0 22px #49df9638) }
+#paperBurst { pointer-events:none; position:absolute; inset:0; overflow:hidden; border-radius:inherit }
+#paperBurst i { position:absolute; top:40%; width:7px; height:12px; border-radius:2px }
+#purchaseList article { padding:16px 0; border-top:1px solid var(--line); text-align:left; overflow-wrap:anywhere }
+#purchaseList p { color: var(--mute); margin-top:6px; font-size:14px }
+#purchaseList button { background:transparent; border:1px solid var(--or); border-radius:18px; padding:8px 14px; color:var(--or); cursor:pointer; margin-top:10px }
+@media(prefers-reduced-motion:no-preference) {
+  #purchaseSuccess[open] .successTick { animation:tickPop .5s cubic-bezier(.2,1.6,.4,1) }
+  #purchaseSuccess[open] path { stroke-dasharray:60; animation:tickDraw .45s .2s backwards }
+  @keyframes tickPop { from { transform:scale(.3); opacity:0 } }
+  @keyframes tickDraw { from { stroke-dashoffset:60 } }
+}

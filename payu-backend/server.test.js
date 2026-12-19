@@ -20,7 +20,13 @@ test('checkout and verified return', async t => {
     .setNotBefore(0).setExpirationTime(expiry).sign(privateKey);
   const request = fetch;
   let order, writes = 0;
-  t.mock.method(require('fs'), 'appendFileSync', () => writes++);
+  const fs = require('fs');
+  const exists = fs.existsSync, read = fs.readFileSync;
+  let log = JSON.stringify({userId:'user_other', txnid:'other', product:'other'}) + '\n';
+  t.mock.method(fs, 'appendFileSync', (_, data) => { writes++; log += data; });
+  t.mock.method(fs, 'existsSync', file => String(file).endsWith('orders.jsonl') || exists(file));
+  t.mock.method(fs, 'readFileSync', (file, ...args) =>
+    String(file).endsWith('orders.jsonl') ? log : read(file, ...args));
   t.mock.method(global, 'fetch', async (url, options) => {
     if (String(url) === issuer+'/.well-known/jwks.json') return Response.json({keys:[jwk]});
     assert.ok(url.startsWith('https://sandbox.cashfree.com/pg/orders'));
@@ -77,5 +83,15 @@ test('checkout and verified return', async t => {
   assert.match(await check(), /payment-success/);
   await check();
   assert.equal(writes, 1);
+  const query = new URLSearchParams({action:'orders',sessionToken:body.get('sessionToken')});
+  const history = await request(base+'/checkout',{method:'POST',body:query});
+  const {orders} = await history.json();
+  assert.equal(orders.length, 1);
+  assert.equal(orders[0].orderId, order.order_id);
+  assert.equal(orders[0].product, 'premiere-pro-lut-pack');
+  assert.equal(orders[0].amount, 1);
+  query.set('action','download');
+  query.set('orderId','other');
+  assert.equal((await request(base+'/checkout',{method:'POST',body:query})).status,404);
   assert.equal((await request(base+'/cashfree/webhook',{method:'POST',body:'{}'})).status,401);
 });

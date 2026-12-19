@@ -24,6 +24,25 @@ const orders = (live ? 'https://api.cashfree.com' : 'https://sandbox.cashfree.co
 const catalog = require('./catalog.json');
 
 const paid = new Set();
+const orderLog = path.join(__dirname, 'orders.jsonl');
+function zipPath(product) {
+  if (!/^[a-z0-9-]+$/.test(product)) return null;
+  const file = path.join(__dirname, 'downloads', product + '.zip');
+  return fs.statSync(file, {throwIfNoEntry:false})?.isFile() ? file : null;
+}
+
+function purchases(userId) {
+  if (!fs.existsSync(orderLog)) return [];
+  const records = new Map();
+  for (const line of fs.readFileSync(orderLog, 'utf8').split('\n')) {
+    if (!line.trim()) continue;
+    const {userId: owner, txnid, product, amount, at} = JSON.parse(line);
+    if (owner === userId && !records.has(txnid)) {
+      records.set(txnid, {orderId:txnid, product, amount, at, available:!!zipPath(product)});
+    }
+  }
+  return [...records.values()].reverse();
+}
 
 async function requestOrder(id, data) {
   if (!CASHFREE_KEY || !CASHFREE_SECRET || /^(your_|replace_)/i.test(CASHFREE_KEY)) {
@@ -62,7 +81,7 @@ async function verify(id, userId) {
     const buyer = order.customer_details;
     const record = { txnid: id, product, amount, userId: buyer.customer_id, name: buyer.customer_name,
       email: buyer.customer_email, phone: order.order_tags?.checkout === 'modal' ? undefined : buyer.customer_phone, at: new Date().toISOString() };
-    fs.appendFileSync(path.join(__dirname, 'orders.jsonl'), JSON.stringify(record) + '\n');
+    fs.appendFileSync(orderLog, JSON.stringify(record) + '\n');
     paid.add(id);
   }
   return true;
@@ -75,12 +94,14 @@ async function handle(req, res) {
   }).end(text);
   res.setHeader('Cache-Control', 'no-store');
   if (url.pathname === '/health') {
+    res.setHeader('X-Orders-API', '1');
     res.setHeader('X-Cashfree-Mode', live ? 'production' : 'sandbox');
     return send(200, 'ok');
   }
   if (req.method === 'GET' && url.pathname === '/cashfree/return') {
     const ok = await verify(url.searchParams.get('order_id'));
-    return res.writeHead(303, { Location: new URL(ok ? '#payment-success' : '#payment-failed', storefront).href }).end();
+    const target = ok ? '#payment-success/' + url.searchParams.get('order_id') : '#payment-failed';
+    return res.writeHead(303, { Location: new URL(target, storefront).href }).end();
   }
   if (req.method !== 'POST' || !['/checkout','/cashfree/webhook'].includes(url.pathname)) {
     return send(404, 'Not found');
@@ -110,6 +131,18 @@ async function handle(req, res) {
   if (body.action === 'status') {
     return json({ paid: await verify(body.orderId, userId) });
   }
+  if (body.action === 'orders') return json({orders:purchases(userId)});
+  if (body.action === 'download') {
+    const order = purchases(userId).find(item => item.orderId === body.orderId);
+    const file = order && zipPath(order.product);
+    if (!file) return send(404, 'File unavailable');
+    if (!await verify(order.orderId, userId)) return send(403, 'Payment not confirmed');
+    res.writeHead(200, {'Content-Type':'application/zip',
+      'Content-Disposition':'attachment; filename="' + order.product + '.zip"'});
+    fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
+    return;
+  }
+  if (body.action) return send(400, 'Unknown action');
   const product = body.product;
   const item = catalog.find(p => p.visible && p.cash && p.sw + '-' + p.slug === product);
   if (!item) return send(400, 'Product is unavailable.');

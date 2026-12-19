@@ -30,6 +30,7 @@ async function initialize() {
   const clerk = window.Clerk
   await clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } })
   clerk.addListener(({ user }) => {
+    document.getElementById('myOrders').hidden = !user
     signIn.hidden = signUp.hidden = Boolean(user)
     if (user && userButton.hidden) {
       userButton.hidden = false

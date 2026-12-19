@@ -11,8 +11,10 @@ module.exports = covers => function validate(items){
       if(typeof p[field]!=='string'||!p[field].trim()||/[<>]/.test(p[field])||p[field].length>1500)
         throw Error('Fill all text fields without angle brackets.');
     }
-    if(![p.price,p.original].every(n=>Number.isSafeInteger(n)&&n>0&&n<=1000000)||p.original<p.price)
-      throw Error('Enter positive whole prices. List price must be at least the selling price.');
+    for(const [field,label] of [['price','Selling price'],['original','Listing price']]){
+      if(!Number.isSafeInteger(p[field])||p[field]<1||p[field]>1000000)
+        throw Error(label+' must be a whole number from 1 to 1,000,000.');
+    }
     const id=p.sw+'-'+p.slug;
     if(ids.has(id))throw Error('Product link already exists.');
     ids.add(id);

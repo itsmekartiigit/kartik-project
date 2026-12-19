@@ -90,13 +90,7 @@ const mode = new URLSearchParams(location.search).get('account')
 const signup = mode === 'sign-up'
 const onAccountPage = signup || mode === 'sign-in'
 const key = new URLSearchParams(location.search).get('next')
-if (onAccountPage && key) {
-  try {
-    const response = await fetch('/store-products', {cache:'no-store', signal:AbortSignal.timeout(12000)})
-    const fresh = response.ok && await response.json()
-    if (Array.isArray(fresh)) window.catalog = fresh
-  } catch { /* Checkout validates the selected product and price again. */ }
-}
+if (onAccountPage && key) await window.catalogReady
 const product = window.catalog.find(p => p.visible && p.sw + '-' + p.slug === key)
 const suffix = product ? '&next=' + encodeURIComponent(key) : ''
 const returnUrl = location.origin + '/' + (product ? '#pay-' + key : '')

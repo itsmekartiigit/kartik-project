@@ -49,12 +49,13 @@ module.exports=async function admin(req,res,send){
     return json({image:file.image})
   }
   if(action==='report')return json(await db.report())
+  if(action==='createCategory')return json(await require('./categories').create(db,seed,input.category))
   const current=await db.catalog(seed)
   if(action==='coupons')return json(await require('./coupons').read(db.db))
   if(action==='saveCoupons')return json({status:await require('./coupons').save(db.db,version,input.coupons,current.items)})
   if(action==='catalog')return json(current)
   if(action==='save'){
-    try{validate(items)}catch{return send(400,'Check the catalog fields')}
+    try{validate(items,current.categories)}catch{return send(400,'Check the catalog fields')}
     if(!Number.isSafeInteger(version)||version!==current.version)return send(409,'Catalog changed')
     const {files,orders}=await db.report()
     if(current.items.some(p=>(files[key(p)]||orders.some(o=>o.product===key(p)))&&!items.some(n=>key(n)===key(p))))return send(409,'Product linked to orders or files')

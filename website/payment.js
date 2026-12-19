@@ -149,7 +149,7 @@
     const item = window.catalog.find(p => p.sw + '-' + p.slug === order.product)
     const row = document.createElement('article')
     const title = document.createElement('strong')
-    title.textContent = item ? item.name + ' · ' + item.sw : order.product
+    title.textContent = item ? item.name + ' · ' + (window.categories?.find(c => c.id === item.sw)?.name || item.sw) : order.product
     const details = document.createElement('p')
     details.textContent = '₹' + order.amount + ' · ' + new Date(order.at).toLocaleDateString('en-IN')
     const message = document.createElement('p')

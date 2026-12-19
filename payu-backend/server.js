@@ -111,8 +111,10 @@ async function handle(req, res) {
     return require('./product-images').serve((await atlas()).db,url.pathname.slice('/product-images/'.length),res);
   }
   if (url.pathname === '/store-products' && req.method === 'GET') {
-    const items = await getItems();
-    return send(200, JSON.stringify(items.filter(p=>p.visible)), 'application/json');
+    const data = useAtlas ? await (await atlas()).catalog(catalog) : {items:catalog,categories:require('./categories').local()};
+    const items = data.items.filter(p=>p.visible);
+    const result = url.searchParams.has('categories') ? {items,categories:data.categories || []} : items;
+    return send(200, JSON.stringify(result), 'application/json');
   }
   if (url.pathname === '/admin-zip' && useAtlas) {
     if (req.headers.origin !== adminOrigin) return send(403,'Unknown origin');

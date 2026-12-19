@@ -100,24 +100,31 @@
     toast.hidden = true
     success.showModal()
     document.getElementById('viewOrders').focus()
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const burst = document.getElementById('paperBurst')
+    confetti(success)
+  }
+  function confetti(dialog, anchor) {
+    if (!dialog.open || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const burst = dialog.querySelector('.confetti')
+    const origin = anchor ? anchor.getBoundingClientRect().top - burst.getBoundingClientRect().top : burst.clientHeight * .48
+    const count = anchor ? 34 : 94
     burst.replaceChildren()
-    for (let i = 0; i < 66; i++) {
+    for (let i = 0; i < count; i++) {
       const paper = document.createElement('i')
       const side = i % 2 ? 1 : -1
-      const x = side * (45 + Math.random() * 290)
-      const height = 45 + Math.random() * 125
+      const x = side * burst.clientWidth * (.12 + Math.random() * .8)
+      const height = anchor ? 55 + Math.random() * 85 : 95 + Math.random() * 145
+      paper.style.top = origin + 'px'
+      if (i % 4 === 0) paper.style.borderRadius = '50%'
       paper.style.left = side > 0 ? '5%' : '95%'
       paper.style.background = ['#ff8032','#ffd666','#53e69d','#a990ff','#fff4ea'][i % 5]
       burst.append(paper)
       const frames = Array.from({length:25}, (_, n) => {
         const t = n / 24
-        const y = height * (4 * t * t - 4 * t) + 230 * t * t
+        const y = height * (4 * t * t - 4 * t) + (anchor ? 125 : 250) * t * t
         return {transform:'translate(' + x*t + 'px,' + y + 'px) rotate(' + side*720*t + 'deg) rotateX(' + 990*t + 'deg)',
           opacity:Math.min(1, (1-t)*4)}
       })
-      paper.animate(frames, {duration:1150 + Math.random()*650, delay:Math.random()*140, fill:'both'})
+      paper.animate(frames, {duration:(anchor ? 750 : 1350) + Math.random()*500, delay:Math.random()*140, fill:'both'})
         .onfinish = () => paper.remove()
     }
   }
@@ -219,6 +226,7 @@
     review.onclose = () => controller.abort()
     apply.disabled = purchase.disabled = input.disabled = false
     function display(result) {
+      if (!result) review.querySelector(".confetti").replaceChildren()
       pricing = result
       input.readOnly = !!result
       input.value = result?.code || ''
@@ -237,6 +245,7 @@
         if (controller.signal.aborted) return
         if (result.listing !== listing) throw Error('409')
         display(result)
+        confetti(review, feedback)
       } catch (error) {
         if (controller.signal.aborted) return
         feedback.textContent = error.message === '422' ? 'This coupon is invalid, expired or unavailable for this product.' :

@@ -187,6 +187,7 @@ html:has(#storeIntro[open]){overflow:hidden}
     <label for="couponInput">Coupon code (optional)</label>
     <div class="reviewLine"><input id="couponInput" placeholder="Enter code" maxlength="32" autocomplete="off"><button id="applyCoupon">Apply</button></div>
   </form>
+  <div id="couponBurst" class="confetti" aria-hidden="true"></div>
   <p id="couponMessage" role="status"></p>
   <div class="reviewLine">Total <strong id="reviewTotal"></strong></div>
   <button id="purchaseButton">Purchase</button>
@@ -194,7 +195,7 @@ html:has(#storeIntro[open]){overflow:hidden}
 <dialog id="purchaseSuccess" class="purchaseDialog" aria-labelledby="purchaseTitle">
   <button class="dismiss" type="button" aria-label="Close">&times;</button>
   <p class="zipHint">Get the ZIP file in <strong>My Orders</strong></p>
-  <div id="paperBurst" aria-hidden="true"></div>
+  <div id="paperBurst" class="confetti" aria-hidden="true"></div>
   <svg class="successTick" viewBox="0 0 80 80" aria-hidden="true">
     <circle cx="40" cy="40" r="39" fill="#49df96"/>
     <path d="M22 40l12 12 24-25" fill="none" stroke="#08351f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>

@@ -64,8 +64,9 @@
 #purchaseSuccess { overflow-x: hidden }
 #viewOrders { width: 100%; background: var(--or); color: var(--bg); border-radius: 24px; cursor:pointer; border:none; padding:14px; font:600 16px Outfit,sans-serif }
 .successTick { position:relative; width:80px; margin:28px auto 14px; filter:drop-shadow(0 0 22px #49df9638) }
-#paperBurst { pointer-events:none; position:absolute; inset:0; overflow:hidden; border-radius:inherit }
-#paperBurst i { position:absolute; top:40%; width:7px; height:12px; border-radius:2px }
+.confetti { z-index:2; pointer-events:none; position:absolute; inset:0; overflow:hidden; border-radius:inherit }
+#couponBurst i { width:5px; height:9px }
+.confetti i { position:absolute; width:7px; height:12px; border-radius:2px }
 #purchaseList article { padding:16px 0; border-top:1px solid var(--line); text-align:left; overflow-wrap:anywhere }
 #purchaseList p { color: var(--mute); margin-top:6px; font-size:14px }
 #purchaseList button { background:transparent; border:1px solid var(--or); border-radius:18px; padding:8px 14px; color:var(--or); cursor:pointer; margin-top:10px }

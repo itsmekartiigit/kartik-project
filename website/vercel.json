@@ -3,6 +3,10 @@
   "outputDirectory": ".",
   "rewrites": [
     {
+      "source": "/checkout",
+      "destination": "https://kartik-project-kxy9.onrender.com/checkout"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

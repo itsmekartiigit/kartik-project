@@ -358,7 +358,22 @@ let catalogLoaded=location.pathname==='/preview';
 function addCategories(categories){
   window.categories=categories
   for(const c of categories){
-    if(Object.hasOwn(S,c.id))continue
+    if(Object.hasOwn(S,c.id)){
+      const existing=document.querySelector('.pc[data-k="'+c.id+'"]')
+      if(c.deleted){
+        delete S[c.id]
+        existing?.remove()
+        continue
+      }
+      S[c.id]=c.name
+      existing.querySelector('h3').textContent=c.name
+      existing.querySelector('p').textContent=c.description
+      const icon=existing.querySelector('img')
+      if(c.image)icon.src='/product-images/'+c.image
+      icon.alt=c.name+' icon'
+      continue
+    }
+    if(c.deleted)continue
     S[c.id]=c.name
     const card=document.createElement('article')
     card.className='pc'

@@ -50,6 +50,8 @@ module.exports=async function admin(req,res,send){
   }
   if(action==='report')return json(await db.report())
   if(action==='createCategory')return json(await require('./categories').create(db,seed,input.category))
+  if(action==='updateCategory'||action==='deleteCategory')
+    return json(await require('./categories').change(db,seed,input.category,action==='deleteCategory'?'delete':'update'))
   const current=await db.catalog(seed)
   if(action==='coupons')return json(await require('./coupons').read(db.db))
   if(action==='saveCoupons')return json({status:await require('./coupons').save(db.db,version,input.coupons,current.items)})

@@ -2,7 +2,8 @@ module.exports = covers => function validate(items,categories=[]){
   if(!Array.isArray(items)||items.length>500) throw Error('Maximum 500 products.');
   const ids=new Set();
   for(const p of items){
-    if((!['premiere-pro','davinci-resolve','filmora'].includes(p.sw)&&!categories.some(c=>c.id===p.sw)) ||
+    if(categories.some(c=>c.id===p.sw&&c.deleted)||
+      (!['premiere-pro','davinci-resolve','filmora'].includes(p.sw)&&!categories.some(c=>c.id===p.sw)) ||
       typeof p.slug!=='string'||!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug)||p.slug.length>60||
       (p.image!==undefined&&(typeof p.image!=='string'||!/^[a-f0-9]{64}\.(png|webp)$/.test(p.image)))||
       !Number.isInteger(p.art)||!covers[p.art]||typeof p.cash!=='boolean'||typeof p.visible!=='boolean')

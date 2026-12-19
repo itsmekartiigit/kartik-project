@@ -87,7 +87,7 @@ var V=['home','shop','detail','pay','result'].reduce(function(o,k){o[k]=document
 function $(i){return document.getElementById(i)}
 // Vercel forwards /checkout to Render while Cashfree opens on the storefront.
 var API='https://kartik-project-five.vercel.app';
-var OV={'premiere-pro-lut-pack':[99,199]};
+var OV={'premiere-pro-lut-pack':[1,199]};
 function ov(sw,i){return OV[sw+'-'+Q[i][0]]}
 function price(q,o){var y=o?'\u20b9':'$',a=o?o[0]:q[1],b=o?o[1]:q[2];return '<b>'+y+a+'</b><s>'+y+b+'</s><em>'+Math.round((1-a/b)*100)+'% off</em>'}
 function buy(o,sw,i){return o?'<a class="buy" href="#pay-'+sw+'-'+Q[i][0]+'">Buy now</a>':'<a class="buy" href="https://instagram.com/connect_with_kartik">Buy now</a>'}

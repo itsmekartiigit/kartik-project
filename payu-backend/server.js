@@ -21,7 +21,7 @@ const backend = process.env.RENDER_EXTERNAL_URL || PUBLIC_API_URL || 'https://ka
 const storefront = SITE_URL || 'https://kartik-project-five.vercel.app';
 const orders = (live ? 'https://api.cashfree.com' : 'https://sandbox.cashfree.com') + '/pg/orders';
 const product = 'premiere-pro-lut-pack';
-const amount = 99;
+const amount = 1;
 const paid = new Set();
 
 async function requestOrder(id, data) {

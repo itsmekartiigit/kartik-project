@@ -23,18 +23,18 @@ test('checkout and verified return', async t => {
   assert.equal(health.headers.get('x-cashfree-mode'), 'sandbox');
   assert.equal(await health.text(), 'ok');
   const body = new URLSearchParams({name:'Buyer', email:'buyer@example.com', phone:'9000000000',
-    product:'premiere-pro-lut-pack', amount:'1'});
+    product:'premiere-pro-lut-pack', amount:'99'});
   const response = await request(base+'/checkout', {method:'POST', body});
   assert.match(await response.text(), /paymentSessionId:"session_test"/);
-  assert.equal(order.order_amount, 99);
+  assert.equal(order.order_amount, 1);
   const check = async () => (await request(base+'/cashfree/return?order_id='+order.order_id,
     {redirect:'manual'})).headers.get('location');
   assert.match(await check(), /payment-failed/);
   order.order_status = 'PAID';
-  order.order_amount = 1;
+  order.order_amount = 99;
   assert.match(await check(), /payment-failed/);
   assert.equal(writes, 0);
-  order.order_amount = 99;
+  order.order_amount = 1;
   assert.match(await check(), /payment-success/);
   await check();
   assert.equal(writes, 1);

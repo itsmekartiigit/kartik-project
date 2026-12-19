@@ -19,6 +19,8 @@ button{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(18px,5
 i{width:6px;height:6px;border-radius:50%;background:#ffffff55;transition:background .35s,transform .35s}
 i.active{background:var(--accent);transform:scale(1.35);box-shadow:0 0 9px var(--accent)}
 @media(prefers-reduced-motion:reduce){.grain{animation:none}video,#tint,i{transition:none}}
+html.background button{left:auto;right:clamp(18px,5vw,90px);transform:none;bottom:auto;top:calc(20px + env(safe-area-inset-top,0px));min-height:42px}
+@media(max-width:380px){html.background button{padding:0 10px;gap:8px;font-size:12px}html.background #dots{gap:5px;padding-left:9px}}
 </style>
 </head>
 <body>
@@ -28,6 +30,7 @@ i.active{background:var(--accent);transform:scale(1.35);box-shadow:0 0 9px var(-
 </div>
 <button type="button" aria-label="Next look" aria-describedby="look"><span id="look">Original</span><span id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
 <script>
+if(location.hash==='#background')document.documentElement.classList.add('background');
 const looks=[
  ['Original','none','transparent','#ffffff'],
  ['Ember','contrast(1.12) saturate(1.25) sepia(.18)','rgba(255,120,40,.55)','#ff893f'],

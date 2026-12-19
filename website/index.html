@@ -84,8 +84,22 @@ html,body{overflow-x:hidden}
 #loadingView .waitLabel{margin:32px 0 4px}
 .placeholder,.pendingImage{background:linear-gradient(105deg,#191c1b 30%,#303834 49%,#191c1b 68%) 100% 0/250% 100%;animation:storeShimmer 1.65s ease-in-out infinite;border-radius:12px}
 .pv .pendingImage,.dv .pendingImage{min-height:160px}
-#lutPreview{display:block;width:100%;min-width:0;aspect-ratio:16/9;border:1px solid var(--line);border-radius:24px;background:#110f10}
-.dv.lutHidden{display:none}
+#lutPreview{position:fixed;inset:0;width:100%;height:100%;border:0;background:#110f10;z-index:-2;pointer-events:none}
+#detail.lutPage{isolation:isolate;max-width:none;min-height:100svh;padding:22px clamp(18px,5vw,90px) 48px;--mute:#eee7e0;--line:#ffffff38;color:white}
+.lutPage::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 14%,rgba(8,6,5,.7) 39%,rgba(8,6,5,.85));pointer-events:none}
+.lutPage .dv{display:none}
+.lutPage .dg{display:block;max-width:450px;margin-top:clamp(135px,25svh,290px)}
+.lutPage .di{gap:14px}
+.lutPage .di h1{line-height:1.08;text-shadow:0 2px 16px #0007}
+.lutPage .dl,.lutPage .ch2 span,.lutPage .back{background:#16141566;backdrop-filter:blur(12px);color:white;border:1px solid var(--line)}
+.lutPage .dl div{padding:10px 14px}
+.lutPage .ch2{gap:6px}
+.lutPage .ch2 span{padding:7px 10px;font-size:13px}
+.lutPage .buy{display:block;text-align:center;padding:14px;font-size:16px}
+@media(min-width:820px){
+ .lutPage::before{background:linear-gradient(90deg,#090707e8,rgba(8,6,5,.67) 32%,transparent 68%)}
+ .lutPage .dg{margin-top:clamp(25px,8vh,140px);max-width:min(43vw,460px)}
+}
 #loadingGrid .sc{cursor:default;padding:18px;gap:16px}
 #loadingGrid .cover{aspect-ratio:1/1.12}
 #loadingGrid .title{width:78%;height:22px}
@@ -311,7 +325,7 @@ window.addEventListener('scroll',()=>{
 function show(w){
   const preview=w==='detail'&&location.hash==='#premiere-pro-lut-pack';
   const cover=$('di').parentElement;
-  cover.classList.toggle('lutHidden',preview);
+  $('detail').classList.toggle('lutPage',preview);
   if(!preview){
     $('lutPreview')?.remove();
   }else if(!$('lutPreview')){
@@ -319,7 +333,7 @@ function show(w){
     frame.id='lutPreview';
     frame.title='Premiere Pro LUT Pack — tap to change the color grade';
     frame.allow='autoplay';
-    frame.src='/premiere-pro-lut.html';
+    frame.src='/premiere-pro-lut.html#background';
     cover.after(frame);
   }
   for(var k in V)V[k].hidden=(k!==w)
@@ -400,6 +414,10 @@ function renderCategory(){
 }
 $('productFilters').addEventListener('change',renderCategory)
 $('resetFilters').onclick=()=>{ $('productFilters').reset();renderCategory() }
+$('detail').addEventListener('click',event=>{
+  if(event.target.closest('a,button,input,select,textarea')||window.getSelection()?.toString())return;
+  $('lutPreview')?.contentDocument?.querySelector('button')?.click();
+});
 function route(){
 const accountMode=new URLSearchParams(location.search).get('account');
 if(accountMode==='sign-up'||accountMode==='sign-in'){show('authPage');return}

@@ -25,7 +25,7 @@ module.exports=async function admin(req,res,send){
     try{
       const storage=await atlas()
       await storage.db.command({ping:1})
-      return json({connected:true})
+      return json({connected:true,revision:process.env.RENDER_GIT_COMMIT?.slice(0,12)})
     }catch(error){
       const causes=[error,...Array.from(error.reason?.servers?.values?.()||[],s=>s.error)].filter(Boolean)
       const checks=causes.map(e=>{

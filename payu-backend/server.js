@@ -129,6 +129,7 @@ async function handle(req, res) {
   if (url.pathname === '/health') {
     res.setHeader('X-Storage', useAtlas ? 'atlas' : 'local');
     res.setHeader('X-Orders-API', '1');
+    res.setHeader('X-Checkout-Pricing', 'listing-coupons-v1');
     res.setHeader('X-Cashfree-Mode', live ? 'production' : 'sandbox');
     return send(200, 'ok');
   }

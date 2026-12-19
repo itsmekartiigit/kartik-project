@@ -84,6 +84,8 @@ html,body{overflow-x:hidden}
 #loadingView .waitLabel{margin:32px 0 4px}
 .placeholder,.pendingImage{background:linear-gradient(105deg,#191c1b 30%,#303834 49%,#191c1b 68%) 100% 0/250% 100%;animation:storeShimmer 1.65s ease-in-out infinite;border-radius:12px}
 .pv .pendingImage,.dv .pendingImage{min-height:160px}
+#lutPreview{display:block;width:100%;min-width:0;aspect-ratio:16/9;border:1px solid var(--line);border-radius:24px;background:#110f10}
+.dv.lutHidden{display:none}
 #loadingGrid .sc{cursor:default;padding:18px;gap:16px}
 #loadingGrid .cover{aspect-ratio:1/1.12}
 #loadingGrid .title{width:78%;height:22px}
@@ -306,7 +308,22 @@ window.addEventListener('scroll',()=>{
   clearTimeout(scrollTimer)
   scrollTimer=setTimeout(()=>homeContact.classList.remove('scrolling'),240)
 },{passive:true})
-function show(w){for(var k in V)V[k].hidden=(k!==w)}
+function show(w){
+  const preview=w==='detail'&&location.hash==='#premiere-pro-lut-pack';
+  const cover=$('di').parentElement;
+  cover.classList.toggle('lutHidden',preview);
+  if(!preview){
+    $('lutPreview')?.remove();
+  }else if(!$('lutPreview')){
+    const frame=document.createElement('iframe');
+    frame.id='lutPreview';
+    frame.title='Premiere Pro LUT Pack — tap to change the color grade';
+    frame.allow='autoplay';
+    frame.src='/premiere-pro-lut.html';
+    cover.after(frame);
+  }
+  for(var k in V)V[k].hidden=(k!==w)
+}
 function accountUrl(mode,key){
   return '/?account='+mode+(key?'&next='+encodeURIComponent(key):'')
 }

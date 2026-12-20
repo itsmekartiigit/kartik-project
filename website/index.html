@@ -168,6 +168,7 @@ html:has(#storeIntro[open]){overflow:hidden}
 #detail.cinema{position:relative;isolation:isolate;max-width:none;min-height:100svh;background:#0c0b0b;color:#fff;--line:#ffffff38;--mute:#d5ceca}
 #movie,.cinema::before{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 #movie:fullscreen{object-fit:contain;background:black}
+#sg .pv video{width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:12px;pointer-events:none}
 .cinema::before{content:'';z-index:-1;background:linear-gradient(90deg,#09090bf5,#09090bc9 33%,#09090b22 76%),linear-gradient(0deg,#0006,transparent 40%);pointer-events:none}
 #detail.cinema .dv{display:none}
 #detail.cinema .dg{display:block;max-width:510px;margin:clamp(54px,10vh,150px) 0 0}
@@ -498,7 +499,33 @@ function watchCover(img){
   img.classList.toggle('pendingImage',!img.complete)
 }
 let activeCategory
+const cardObserver=new IntersectionObserver(entries=>{
+  for(const {target:video,isIntersecting} of entries){
+    if(!video.isConnected)continue
+    if(!isIntersecting||$('shop').hidden){video.pause();continue}
+    if(!video.hasAttribute('src'))video.src=video.dataset.src
+    video.play().catch(()=>{})
+  }
+})
+function previewCard(img){
+  watchCover(img)
+  const file=Q[img.closest('.sc').dataset.i][5]
+  if(!file||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const video=document.createElement('video')
+  video.muted=video.loop=video.playsInline=true
+  video.poster=img.src
+  video.dataset.src='/product-videos/'+file
+  video.setAttribute('aria-hidden','true')
+  video.onerror=()=>{
+    cardObserver.unobserve(video)
+    video.replaceWith(img)
+  }
+  img.replaceWith(video)
+  cardObserver.observe(video)
+}
 function renderCategory(){
+  cardObserver.disconnect()
+  $('sg').querySelectorAll('video').forEach(video=>video.pause())
   const sw=activeCategory,n=S[sw]
   const free=$('freeOnly').checked,paid=$('paidOnly').checked,order=$('priceOrder').value
   $('resetFilters').disabled=!(free||paid||order)
@@ -515,7 +542,7 @@ function renderCategory(){
     const x=P[i]
     return '<article class="sc" data-i="'+i+'"><div class="pv"><img src="'+x[3]+'" alt="'+x[0]+' box"></div><div class="sb"><h3>'+x[0]+'</h3><p>'+x[1]+' '+x[2]+' For '+n+'.</p><div class="pr">'+price(Q[i],ov(sw,i))+'</div>'+buy(ov(sw,i),sw,i)+'</div></article>'
   }).join('')
-  $('sg').querySelectorAll('.pv img').forEach(watchCover)
+  $('sg').querySelectorAll('.pv img').forEach(previewCard)
 }
 $('productFilters').addEventListener('change',renderCategory)
 $('resetFilters').onclick=()=>{ $('productFilters').reset();renderCategory() }

@@ -157,28 +157,39 @@ html:has(#storeIntro[open]){overflow:hidden}
 #detail .dl div{padding:13px 0;font-size:14px}
 #detail .dl strong{font-weight:600}
 #detail .ch2 span{background:#ffffff0c;font-size:13px;padding:7px 12px}
-#detail .checkoutLine,.mediaBar,#movieTools{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#detail .checkoutLine,.mediaBar{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 #detail .checkoutLine,.mediaBar{justify-content:space-between}
 #detail .checkoutLine{margin-top:9px;gap:18px}
-#detail .pr span,#detail .pn:empty,#movieTools[hidden],#movie[hidden]{display:none}
+#detail .pr span,#detail .pn:empty,#movie[hidden]{display:none}
 #detail .pr b{font-size:32px;letter-spacing:-.05em;order:-1}
 #detail .buy{display:block;background:#ffb278;color:#20160f;font:800 16px Manrope,Outfit,sans-serif;text-align:center;margin:0;padding:16px 24px;border-radius:14px}
 #detail .buy:hover{background:#ffcca4}
 #dbuy{flex:1}
 #detail.cinema{position:relative;isolation:isolate;max-width:none;min-height:100svh;background:#0c0b0b;color:#fff;--line:#ffffff38;--mute:#d5ceca}
-#movie,.cinema::before{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-#movie:fullscreen{object-fit:contain;background:black}
+#movie,#moviePoster,.cinema::before{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#moviePoster{pointer-events:none}
+#sg .pv video,#sg .pv .cardPoster{grid-area:1/1}
+#sg .pv .cardPoster{width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:12px;min-height:0;pointer-events:none;z-index:1;background-color:#000}
+#related{margin-top:clamp(44px,8vw,96px);padding:clamp(18px,3vw,36px);background:#101112f5;border:1px solid #ffffff20;border-radius:24px}
+#related h2{font:700 clamp(23px,3vw,34px)/1.2 Manrope,Outfit,sans-serif;letter-spacing:-.035em}
+#relatedGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:22px;margin-top:24px}
+#relatedGrid a{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:#fff;min-width:0}
+#relatedGrid a:hover,#relatedGrid a:focus-visible{color:#ffb278}
+#relatedGrid img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#050505;border-radius:14px}
+#relatedGrid strong{font-size:18px;line-height:1.35}
+#relatedGrid .pr{margin-top:auto}
+#relatedGrid .pr b{font-size:21px}
 #sg .pv video{width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:12px;pointer-events:none}
 .cinema::before{content:'';z-index:-1;background:linear-gradient(90deg,#09090bf5,#09090bc9 33%,#09090b22 76%),linear-gradient(0deg,#0006,transparent 40%);pointer-events:none}
 #detail.cinema .dv{display:none}
 #detail.cinema .dg{display:block;max-width:510px;margin:clamp(54px,10vh,150px) 0 0}
-#movieTools button,#detail .back{border:1px solid #ffffff40;background:#141416aa;backdrop-filter:blur(16px);border-radius:40px;color:white;padding:10px 16px;font:600 13px Manrope,Outfit,sans-serif;cursor:pointer}
-#movieTools button:hover{background:#353538}
+#detail .back{border:1px solid #ffffff40;background:#141416aa;backdrop-filter:blur(16px);border-radius:40px;color:white;padding:10px 16px;font:600 13px Manrope,Outfit,sans-serif;cursor:pointer}
+
 @media(max-width:760px){
  #detail.cinema .dg{margin-top:36svh;max-width:none}
  .cinema::before{background:linear-gradient(0deg,#09090b 0%,#09090bf5 36%,#09090b77 60%,transparent 82%)}
- #movieTools{gap:4px}
- #movieTools button,#detail .back{font-size:12px;padding:9px 10px}
+
+ #detail .back{font-size:12px;padding:9px 10px}
  #detail .di{gap:14px}
  #detail .checkoutLine{padding-bottom:env(safe-area-inset-bottom)}
  #detail .buy{padding:15px 12px;font-size:14px}
@@ -289,12 +300,13 @@ html:has(#storeIntro[open]){overflow:hidden}
 </form>
 <p id="filterStatus" role="status"></p>
 <div class="sg" id="sg"></div></section>
-<section class="shop" id="detail" hidden><div class="mediaBar"><a class="back" id="db" href="#home">&larr; Back</a><div id="movieTools" hidden>
-<button id="playMovie" type="button">Pause</button><button id="soundMovie" type="button">Sound off</button>
-<button id="expandMovie" type="button">Full screen</button></div></div>
+<section class="shop" id="detail" hidden><div class="mediaBar"><a class="back" id="db" href="#home">&larr; Back</a></div>
 <video id="movie" hidden muted loop playsinline preload="metadata" aria-label="Product demonstration"></video>
 <div class="dg"><div class="dv"><img id="di" alt=""></div><div class="di"><span id="productCategory"></span><h1 id="dt"></h1><p id="dd"></p>
-<div class="dl" id="dl"></div><div class="dh">Compatible devices</div><div class="ch2" id="dc"></div><div class="checkoutLine"><div class="pr" id="dp"></div><div id="dbuy"></div></div><p class="pn" role="status" id="paymentNotice"></p></div></div></section>
+<div class="dl" id="dl"></div><div class="dh">Compatible devices</div><div class="ch2" id="dc"></div><div class="checkoutLine"><div class="pr" id="dp"></div><div id="dbuy"></div></div><p class="pn" role="status" id="paymentNotice"></p></div></div>
+<section id="related" aria-labelledby="relatedTitle" hidden>
+<h2 id="relatedTitle"></h2><div id="relatedGrid"></div>
+</section></section>
 
 <section class="shop" id="loadingView" hidden>
   <a class="back" href="#home">&larr; Back to home</a>
@@ -376,25 +388,21 @@ window.addEventListener('scroll',()=>{
   clearTimeout(scrollTimer)
   scrollTimer=setTimeout(()=>homeContact.classList.remove('scrolling'),240)
 },{passive:true})
-const movie=$('movie'),tools=$('movieTools')
-function syncPlayer(){
- $('playMovie').textContent=movie.paused?'Play':'Pause'
- $('soundMovie').textContent=movie.muted?'Sound off':'Sound on'
+const movie=$('movie')
+function holdPoster(video,img){
+  const reveal=()=>img.remove()
+  if(video.requestVideoFrameCallback){
+    video.requestVideoFrameCallback(reveal)
+  }else{
+    video.addEventListener('loadeddata',reveal,{once:true})
+  }
+  video.after(img)
 }
-movie.onplay=movie.onpause=movie.onvolumechange=syncPlayer
-$('playMovie').onclick=()=>movie.paused?movie.play().catch(syncPlayer):movie.pause()
-$('soundMovie').onclick=()=>{movie.muted=!movie.muted}
-$('expandMovie').onclick=async()=>{
- try{
-  if(movie.requestFullscreen)await movie.requestFullscreen()
-  else movie.webkitEnterFullscreen()
- }catch{movie.controls=true}
-}
-document.addEventListener('fullscreenchange',()=>{movie.controls=document.fullscreenElement===movie})
 function stopMovie(){
+ $('moviePoster')?.remove()
  movie.onerror=null
  movie.pause()
- movie.hidden=tools.hidden=true
+ movie.hidden=true
  $('detail').classList.remove('cinema')
  if(movie.hasAttribute('src')){movie.removeAttribute('src');movie.load()}
 }
@@ -404,13 +412,16 @@ function playPreview(file,poster){
  movie.muted=true
  movie.controls=false
  movie.poster=poster
+ const thumbnail=new Image()
+ thumbnail.id='moviePoster'
+ thumbnail.alt=''
+ thumbnail.src=poster
+ holdPoster(movie,thumbnail)
  movie.onerror=stopMovie
  movie.src='/product-videos/'+file
- movie.hidden=tools.hidden=false
+ movie.hidden=false
  $('detail').classList.add('cinema')
- $('expandMovie').hidden=!(movie.requestFullscreen||movie.webkitEnterFullscreen)
- syncPlayer()
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)movie.play().catch(syncPlayer)
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)movie.play().catch(()=>{})
 }
 function show(w){
   if(w!=='detail')stopMovie()
@@ -518,10 +529,37 @@ function previewCard(img){
   video.setAttribute('aria-hidden','true')
   video.onerror=()=>{
     cardObserver.unobserve(video)
-    video.replaceWith(img)
+    video.remove()
+    img.classList.remove('cardPoster')
+    if(!img.isConnected)card.append(img)
   }
+  const card=img.parentElement
+  img.classList.add('cardPoster')
   img.replaceWith(video)
+  holdPoster(video,img)
   cardObserver.observe(video)
+}
+function renderRelated(sw,current){
+  const grid=$('relatedGrid')
+  grid.replaceChildren()
+  $('relatedTitle').textContent='More for '+S[sw]
+  P.forEach((product,i)=>{
+    if(i===current)return
+    const link=document.createElement('a')
+    link.href='#'+sw+'-'+Q[i][0]
+    const img=new Image()
+    img.alt=''
+    img.loading='lazy'
+    img.src=product[3]
+    const title=document.createElement('strong')
+    title.textContent=product[0]
+    const pricing=document.createElement('div')
+    pricing.className='pr'
+    pricing.innerHTML=price(Q[i],ov(sw,i))
+    link.append(img,title,pricing)
+    grid.append(link)
+  })
+  $('related').hidden=!grid.childElementCount
 }
 function renderCategory(){
   cardObserver.disconnect()
@@ -591,7 +629,7 @@ else{var x=P[r.i],q=Q[r.i];$('paymentNotice').textContent='';
 $('db').setAttribute('href','#'+r.sw);$('di').src=x[3];$('di').alt=x[0]+' box';$('productCategory').textContent=n;$('dt').textContent=x[0];playPreview(q[5],x[3]);$('dp').innerHTML=price(q,ov(r.sw,r.i));$('dbuy').innerHTML=buy(ov(r.sw,r.i),r.sw,r.i);$('dd').textContent=q[4];
 $('dl').innerHTML=[['Includes',q[3]],['Format','Digital download']].map(function(a){return '<div><span>'+a[0]+'</span><strong>'+a[1]+'</strong></div>'}).join('');
 $('dc').innerHTML='<span>'+WIN+'Windows</span><span>'+MAC+'Mac</span><span><img src="'+ic+'" alt="">'+n+'</span>';
-watchCover($('di'));show('detail');document.title=x[0]+' \u00b7 Kartik'}
+renderRelated(r.sw,r.i);watchCover($('di'));show('detail');document.title=x[0]+' \u00b7 Kartik'}
 window.scrollTo(0,0)}
 document.querySelector('.pg').addEventListener('click',e=>{
   const card=e.target.closest('.pc')

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Kartik · Portfolio</title>
 <meta name="claude:search" content="Portfolio hero section for Kartik with an Instagram profile card for connect_with_kartik. Dark espresso and orange design with an illustrated portrait, Instagram logo at the top right, and a Follow button. Resembles a creator link-in-bio page.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,700;1,9..144,800&family=Outfit:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Fraunces:ital,opsz,wght@1,9..144,700;1,9..144,800&family=Outfit:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#0b0d0c;--ink:#fff4ea;--mute:#c9a893;--or:#ff7a1a;--br:#5a2410;--line:#26302b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d0c}}
@@ -146,7 +146,43 @@ html:has(#storeIntro[open]){overflow:hidden}
 @keyframes introExit{to{opacity:0}}
 @media(max-height:440px){#storeIntro strong{font-size:30px}#storeIntro p{margin:4px 0 12px}#storeIntro button{top:8px;right:10px}}
 @media(prefers-reduced-motion:reduce){#storeIntro[open],#storeIntro .monitor,#storeIntro .desktopWindow,#storeIntro .pointer,.introTrack::after{animation:none}#storeIntro .pointer,.introTrack{display:none}}
-</style><link rel="stylesheet" href="/auth.css"><link rel="stylesheet" href="/payment.css"></head><body>
+</style><link rel="stylesheet" href="/auth.css"><link rel="stylesheet" href="/payment.css"><style>
+#detail{font-family:Manrope,Outfit,system-ui,sans-serif;max-width:1280px;padding:clamp(18px,4vw,52px);overflow-wrap:anywhere}
+#detail .dg{align-items:center;gap:clamp(22px,5vw,74px)}
+#detail .di{gap:17px;min-width:0}
+#detail #dt{font:800 clamp(34px,4.4vw,68px)/1.05 Manrope,Outfit,sans-serif;letter-spacing:-.055em;text-wrap:balance}
+#productCategory{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#ffc18c;font-weight:800}
+#detail #dd{font:400 clamp(16px,1.2vw,19px)/1.6 Outfit,sans-serif;color:#e2dedb;white-space:pre-line}
+#detail .dl{border-width:1px 0;border-radius:0;background:none}
+#detail .dl div{padding:13px 0;font-size:14px}
+#detail .dl strong{font-weight:600}
+#detail .ch2 span{background:#ffffff0c;font-size:13px;padding:7px 12px}
+#detail .checkoutLine,.mediaBar,#movieTools{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#detail .checkoutLine,.mediaBar{justify-content:space-between}
+#detail .checkoutLine{margin-top:9px;gap:18px}
+#detail .pr span,#detail .pn:empty,#movieTools[hidden],#movie[hidden]{display:none}
+#detail .pr b{font-size:32px;letter-spacing:-.05em;order:-1}
+#detail .buy{display:block;background:#ffb278;color:#20160f;font:800 16px Manrope,Outfit,sans-serif;text-align:center;margin:0;padding:16px 24px;border-radius:14px}
+#detail .buy:hover{background:#ffcca4}
+#dbuy{flex:1}
+#detail.cinema{position:relative;isolation:isolate;max-width:none;min-height:100svh;background:#0c0b0b;color:#fff;--line:#ffffff38;--mute:#d5ceca}
+#movie,.cinema::before{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#movie:fullscreen{object-fit:contain;background:black}
+.cinema::before{content:'';z-index:-1;background:linear-gradient(90deg,#09090bf5,#09090bc9 33%,#09090b22 76%),linear-gradient(0deg,#0006,transparent 40%);pointer-events:none}
+#detail.cinema .dv{display:none}
+#detail.cinema .dg{display:block;max-width:510px;margin:clamp(54px,10vh,150px) 0 0}
+#movieTools button,#detail .back{border:1px solid #ffffff40;background:#141416aa;backdrop-filter:blur(16px);border-radius:40px;color:white;padding:10px 16px;font:600 13px Manrope,Outfit,sans-serif;cursor:pointer}
+#movieTools button:hover{background:#353538}
+@media(max-width:760px){
+ #detail.cinema .dg{margin-top:36svh;max-width:none}
+ .cinema::before{background:linear-gradient(0deg,#09090b 0%,#09090bf5 36%,#09090b77 60%,transparent 82%)}
+ #movieTools{gap:4px}
+ #movieTools button,#detail .back{font-size:12px;padding:9px 10px}
+ #detail .di{gap:14px}
+ #detail .checkoutLine{padding-bottom:env(safe-area-inset-bottom)}
+ #detail .buy{padding:15px 12px;font-size:14px}
+}
+</style></head><body>
 <dialog id="storeIntro" aria-labelledby="introTip">
   <svg viewBox="0 0 340 226" aria-hidden="true">
     <defs>
@@ -252,8 +288,12 @@ html:has(#storeIntro[open]){overflow:hidden}
 </form>
 <p id="filterStatus" role="status"></p>
 <div class="sg" id="sg"></div></section>
-<section class="shop" id="detail" hidden><a class="back" id="db" href="#home">&larr; Back</a><div class="dg"><div class="dv"><img id="di" alt=""></div><div class="di"><h1 id="dt"></h1><div class="pr" id="dp"></div><p id="dd"></p>
-<div class="dl" id="dl"></div><div class="dh">Compatible devices</div><div class="ch2" id="dc"></div><div id="dbuy"></div><p class="pn" role="status" id="paymentNotice"></p></div></div></section>
+<section class="shop" id="detail" hidden><div class="mediaBar"><a class="back" id="db" href="#home">&larr; Back</a><div id="movieTools" hidden>
+<button id="playMovie" type="button">Pause</button><button id="soundMovie" type="button">Sound off</button>
+<button id="expandMovie" type="button">Full screen</button></div></div>
+<video id="movie" hidden muted loop playsinline preload="metadata" aria-label="Product demonstration"></video>
+<div class="dg"><div class="dv"><img id="di" alt=""></div><div class="di"><span id="productCategory"></span><h1 id="dt"></h1><p id="dd"></p>
+<div class="dl" id="dl"></div><div class="dh">Compatible devices</div><div class="ch2" id="dc"></div><div class="checkoutLine"><div class="pr" id="dp"></div><div id="dbuy"></div></div><p class="pn" role="status" id="paymentNotice"></p></div></div></section>
 
 <section class="shop" id="loadingView" hidden>
   <a class="back" href="#home">&larr; Back to home</a>
@@ -312,7 +352,7 @@ function selectProducts(sw){
  P=[];Q=[];OV={};
  window.catalog.filter(p=>p.visible&&p.sw===sw).forEach(p=>{
   P.push([p.name,p.summary,p.includes,p.image?'/product-images/'+p.image:artwork[p.art]]);
-  Q.push([p.slug,p.price,p.original,p.includes,p.details]);
+  Q.push([p.slug,p.price,p.original,p.includes,p.details,p.video]);
   if(p.cash)OV[sw+'-'+p.slug]=[p.price,p.original];
  });
 }
@@ -335,8 +375,45 @@ window.addEventListener('scroll',()=>{
   clearTimeout(scrollTimer)
   scrollTimer=setTimeout(()=>homeContact.classList.remove('scrolling'),240)
 },{passive:true})
+const movie=$('movie'),tools=$('movieTools')
+function syncPlayer(){
+ $('playMovie').textContent=movie.paused?'Play':'Pause'
+ $('soundMovie').textContent=movie.muted?'Sound off':'Sound on'
+}
+movie.onplay=movie.onpause=movie.onvolumechange=syncPlayer
+$('playMovie').onclick=()=>movie.paused?movie.play().catch(syncPlayer):movie.pause()
+$('soundMovie').onclick=()=>{movie.muted=!movie.muted}
+$('expandMovie').onclick=async()=>{
+ try{
+  if(movie.requestFullscreen)await movie.requestFullscreen()
+  else movie.webkitEnterFullscreen()
+ }catch{movie.controls=true}
+}
+document.addEventListener('fullscreenchange',()=>{movie.controls=document.fullscreenElement===movie})
+function stopMovie(){
+ movie.onerror=null
+ movie.pause()
+ movie.hidden=tools.hidden=true
+ $('detail').classList.remove('cinema')
+ if(movie.hasAttribute('src')){movie.removeAttribute('src');movie.load()}
+}
+function playPreview(file,poster){
+ stopMovie()
+ if(!file)return
+ movie.muted=true
+ movie.controls=false
+ movie.poster=poster
+ movie.onerror=stopMovie
+ movie.src='/product-videos/'+file
+ movie.hidden=tools.hidden=false
+ $('detail').classList.add('cinema')
+ $('expandMovie').hidden=!(movie.requestFullscreen||movie.webkitEnterFullscreen)
+ syncPlayer()
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)movie.play().catch(syncPlayer)
+}
 function show(w){
-  const preview=w==='detail'&&location.hash==='#premiere-pro-lut-pack';
+  if(w!=='detail')stopMovie()
+  const preview=w==='detail'&&movie.hidden&&location.pathname!=='/preview'&&location.hash==='#premiere-pro-lut-pack';
   const cover=$('di').parentElement;
   $('detail').classList.toggle('lutPage',preview);
   if(!preview){
@@ -484,8 +561,8 @@ activeCategory=r.sw
 renderCategory()
 show('shop');document.title=n+' products \u00b7 Kartik'}
 else{var x=P[r.i],q=Q[r.i];$('paymentNotice').textContent='';
-$('db').setAttribute('href','#'+r.sw);$('di').src=x[3];$('di').alt=x[0]+' box';$('dt').textContent=x[0]+' for '+n;$('dp').innerHTML=price(q,ov(r.sw,r.i));$('dbuy').innerHTML=buy(ov(r.sw,r.i),r.sw,r.i);$('dd').textContent=q[4];
-$('dl').innerHTML=[['Includes',q[3]],['Category',n],['Type','Digital download']].map(function(a){return '<div><span>'+a[0]+'</span><strong>'+a[1]+'</strong></div>'}).join('');
+$('db').setAttribute('href','#'+r.sw);$('di').src=x[3];$('di').alt=x[0]+' box';$('productCategory').textContent=n;$('dt').textContent=x[0];playPreview(q[5],x[3]);$('dp').innerHTML=price(q,ov(r.sw,r.i));$('dbuy').innerHTML=buy(ov(r.sw,r.i),r.sw,r.i);$('dd').textContent=q[4];
+$('dl').innerHTML=[['Includes',q[3]],['Format','Digital download']].map(function(a){return '<div><span>'+a[0]+'</span><strong>'+a[1]+'</strong></div>'}).join('');
 $('dc').innerHTML='<span>'+WIN+'Windows</span><span>'+MAC+'Mac</span><span><img src="'+ic+'" alt="">'+n+'</span>';
 watchCover($('di'));show('detail');document.title=x[0]+' \u00b7 Kartik'}
 window.scrollTo(0,0)}

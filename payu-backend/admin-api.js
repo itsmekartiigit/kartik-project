@@ -41,6 +41,7 @@ module.exports=async function admin(req,res,send){
     }
   }
   const db=await atlas()
+  if(action==='videoTicket')return json(await require('./videos').ticket(db.db))
   if(action==='image'){
     const images=require('./product-images')
     const file=images.decode(input.data)

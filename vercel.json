@@ -1,6 +1,7 @@
 {
   "framework": null,
   "outputDirectory": "website",
+  "redirects": [{"source":"/product-videos/:name","destination":"https://kartik-project-kxy9.onrender.com/product-videos/:name","permanent":false}],
   "rewrites": [
     {
       "source": "/product-images/:image",

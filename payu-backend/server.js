@@ -116,7 +116,9 @@ async function handle(req, res) {
     const result = url.searchParams.has('categories') ? {items,categories:data.categories || []} : items;
     return send(200, JSON.stringify(result), 'application/json');
   }
-  if (url.pathname === '/admin-zip' && useAtlas) {
+  if (url.pathname.startsWith('/product-videos/') && useAtlas && ['GET','HEAD'].includes(req.method))
+    return require('./videos').serve((await atlas()).db,url.pathname.slice(16),req,res)
+  if (['/admin-video','/admin-zip'].includes(url.pathname) && useAtlas) {
     if (req.headers.origin !== adminOrigin) return send(403,'Unknown origin');
     res.setHeader('Access-Control-Allow-Origin',adminOrigin);
     res.setHeader('Access-Control-Allow-Methods','POST');
@@ -125,6 +127,12 @@ async function handle(req, res) {
     if (req.method === 'OPTIONS') return send(204,'');
     const token = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization || '');
     if (req.method !== 'POST' || !token) return send(403,'Invalid upload ticket');
+    if(url.pathname==='/admin-video'){
+      const db=(await atlas()).db
+      const videos=require('./videos')
+      if(!await videos.consume(db,token[1]))return send(403,'Expired video upload')
+      return videos.upload(db,req,res)
+    }
     const saved = await (await atlas()).upload(token[1],req,Number(req.headers['content-length']));
     return saved ? send(200,'Saved') : send(400,'Upload expired or invalid');
   }
